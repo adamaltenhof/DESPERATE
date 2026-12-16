@@ -7,7 +7,7 @@ requires-python = ">=3.10"
 license = "MIT AND BSD-3-Clause"
 license-files = ["LICENCE.txt", "LICENSES/*"]
 authors = [
-    { name = "Adam Altenhof" },
+    { name = "Adam Altenhof", email = "adamaltenhof@gmail.com" },
     { name = "Harris Mason" },
     { name = "Rob Schurko" },
 ]
