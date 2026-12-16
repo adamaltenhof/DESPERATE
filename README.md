@@ -2,6 +2,8 @@
 
 DESPERATE is a Python library for processing and denoising NMR spectra
 
+## Continuation
+I will attempt to maintain DESPERATE here as a continuation of rschurko/DESPERATE.
 
 ## Requirements
 - All testing has been done with Python 3.10 and newer
@@ -27,9 +29,10 @@ A.R. Altenhof, H. E. Mason, and R.W. Schurko, 2022. DESPERATE: A Python Library 
 ## Creators
 - Harris Mason
 - Adam Altenhof
+- Rob Schurko
 
 ## Contact
-Please contact rschurko@fsu.edu with any quesitons, feedback, or suggestions.
+Please contact adamaltenhof@gmail.com with any quesitons, feedback, or suggestions.
 
 ## Support
 This software was supported (in part) by the National Science Foundation Chemical Measurement and Imaging Program, with partial co-funding from the Solid State and Materials Chemistry Program (NSF-2003854).
