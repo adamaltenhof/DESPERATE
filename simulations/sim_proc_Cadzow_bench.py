@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import sys
-sys.path.insert(0,'/Users/SRG/Documents/Adam/Python/SSNMR/functions')
+import os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'functions'))
 import numpy as np
 import functions as proc
 import urQRd1 as proc2
@@ -12,7 +13,8 @@ from tabulate import tabulate
 start_time = time.time()
 
 T2 = 0.1 #fake T2 global, unitless
-fid,SW = simproc.read('Sn_CPMG_id.fid', lb=T2, plot='no')
+fid,SW = simproc.read('Sn_CPMG_id.fid', plot='no')
+fid = simproc.scale_decay(fid, SW, lb=T2)
 
 ph = [558.67, 92160.09, 0, 0]
 gb = 16 ##Amount of global gaussian broadening for coadd
@@ -32,7 +34,8 @@ snrout =  np.zeros(kk);SSIMin =  np.zeros(kk) ; SSIMout =  np.zeros(kk); res =  
 specrecon = np.zeros((len(specref),kk),dtype='complex64')
 specin = np.zeros((len(specref),kk),dtype='complex64')
 for i in range(kk):
-    fid,SW = simproc.read('Sn_CPMG_id.fid', lb=T2, plot='no') #dup for coadd
+    fid,SW = simproc.read('Sn_CPMG_id.fid', plot='no') #dup for coadd
+    fid = simproc.scale_decay(fid, SW, lb=T2)
     fid = simproc.noise(fid,(i+1)*0.1)
     fid = simproc.coadd(fid, 512, 50)                   #dup for coadd
     fid2 = np.copy(fid) #dup for coadd

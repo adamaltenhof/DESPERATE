@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import sys
-sys.path.insert(0,'/Users/SRG/Documents/Adam/Python/SSNMR/functions')
+import os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'functions'))
 import numpy as np
 import functions as proc
 import simpson as simproc

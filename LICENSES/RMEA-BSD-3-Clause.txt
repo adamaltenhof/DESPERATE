@@ -1,0 +1,52 @@
+Simple MATLAB and Python Scripts for Multi-Exponential Analysis
+Copyright 2024
+© Copyright 2024 Technical University of Denmark
+
+   AUTHORS:
+
+       Armin Afrough
+       DTU Offshore, Technical University of Denmark
+       Interdisciplinary Nanoscience Center, Aarhus University
+       Email: armafr@dtu.dk; armin@inano.au.dk
+
+       Rasoul Mokhtari
+       DTU Offshore, Technical University of Denmark
+       Email: rasoulm@dtu.dk
+	       
+       Karen L. Feilberg
+       DTU Offshore, Technical University of Denmark
+       Email: klfe@dtu.dk
+
+
+   REFERENCE:
+
+       Simple MATLAB and Python Scripts for Multi-Exponential Analysis
+       MAGNETIC RESONANCE IN CHEMISTRY, 2024; XXX-XXX
+       DOI: https://doi.org/10.1002/mrc.5453
+
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice,
+this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright
+notice, this list of conditions and the following disclaimer in the
+documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+contributors may be used to endorse or promote products derived from this
+software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR
+CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

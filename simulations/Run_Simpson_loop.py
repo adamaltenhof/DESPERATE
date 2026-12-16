@@ -1,6 +1,6 @@
 import sys
 import os
-sys.path.insert(0,'U:/Github/SSNMR/functions')
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'functions'))
 sys.path.insert(0,'C:\code\ARA')
 import numpy as np
 import functions as proc

@@ -2,31 +2,17 @@
 
 import numpy as np
 import matplotlib.pyplot as plt
-import matplotlib as mpl
 from matplotlib.widgets import Slider, Button
 import os
-from mpl_toolkits.mplot3d import Axes3D
 import scipy 
 from scipy.optimize import curve_fit
 import scipy.signal as sig
-import sys
 from scipy.signal import find_peaks
 from scipy.optimize import nnls
 # import pybaselines as bl
-import wavelet_denoise as wave
 from scipy.optimize import brentq
-import scipy.io as sio # SciPy Version 1.11.2
-import scipy.sparse as sp # SciPy Version 1.11.2
-import cvxpy as cp # CVXPY Version 1.4.1
-import time
 from scipy.sparse.linalg import svds # SciPy Version 1.11.
 
-#####Plotting Stuff
-mpl.rcParams['font.family'] = "arial"
-mpl.rcParams['font.size'] = 14
-mpl.rcParams['pdf.fonttype'] = 42
-plt.rcParams['figure.dpi'] = 100
-#####
 
 def loadfid(name,plot='no'):
     """loads Topspin FID with optional plotting"""
@@ -233,7 +219,7 @@ def freqaxis(spec,unit='kHz'):
             SW = float(lines[i].split()[1])
             
     cwd = os.getcwd()
-    path = cwd + "\pdata\\1"
+    path = cwd + "\\pdata\\1"
     os.chdir(path)
     h=open("procs", mode='r')
     lines=h.readlines()
@@ -265,7 +251,7 @@ def freqaxis1(spec,unit='kHz'):
             DW1 = float(lines[i+1].split()[0])
     SW1 = 1/DW1 #Hz
             
-    path = cwd + "\pdata\\1"
+    path = cwd + "\\pdata\\1"
     os.chdir(path)
     h=open("proc2s", mode='r') ##Pulling from proc2
     lines=h.readlines()
@@ -366,10 +352,15 @@ def nearest(a, a0):
     idx = np.abs(a - a0).argmin()
     return idx
 
-def contour(M):
-    "Contour a matrix and exit; useful for debugging."
+def contour(M, stop=True):
+    """Contour |M| for a quick look while debugging.
+
+    With stop=True (the default) the script stops here, as it always has;
+    pass stop=False to plot and carry on.
+    """
     plt.contour(abs(M),40)
-    sys.exit()
+    if stop:
+        raise SystemExit("stopped after contour()")
 
 def fft(fid,n=0):
     """1D fftshift and fft"""
@@ -397,32 +388,64 @@ def peakp(f, spec):
     delta = 2*( abs(f[m] - f[idx] ) )
     return delta
 
-def mesh(matrix):
-    """3D mesh plot of a 2D matrix just like Matlab's mesh function"""
-    
-    x = np.arange(matrix.shape[0])
-    y = np.arange(matrix.shape[1])
-    # x, y = np.meshgrid(x, y)
-    # fig = plt.figure()
-    # ax = Axes3D(fig)
-    # surf=ax.plot_surface(x.T, y.T, matrix, cmap='cool')
-    # fig.colorbar(surf, shrink=0.5, aspect=10)
-    
-    from mpl_toolkits import mplot3d
-     
-    # Creating figure
-    fig = plt.figure(figsize =(14, 9))
-    ax = plt.axes(projection ='3d')
-     
-    # Creating plot
-    ax.plot_surface(x.T, y.T, matrix)
-     
-    # show plot
-    plt.show()
-    
-    
-    sys.exit()
-    return
+def mesh(Z, x=None, y=None, cmap="viridis", max_lines=100, ax=None, stop=True):
+    """3D mesh of a 2D matrix, like MATLAB's mesh.
+
+    Draws a wireframe whose lines are coloured by height, with opaque faces so
+    that lines behind the surface stay hidden (MATLAB's default 'hidden on').
+
+    Parameters
+    ----------
+    Z : 2D array
+        Rows run along y, columns along x, as in MATLAB. Complex data is
+        plotted as its magnitude.
+    x, y : 1D arrays, optional
+        Axis values for the columns and rows of Z (for example ppm or kHz).
+        Default: column and row indices.
+    cmap : str
+        Colormap for the lines.
+    max_lines : int
+        At most this many lines in each direction; large matrices are
+        sampled down, as drawing every line of a 4096-point axis freezes
+        the plot.
+    ax : 3D axes, optional
+        Axes to draw in; by default a new figure.
+    stop : bool
+        True (the default): show the plot and stop the script here, as this
+        function always has. False: draw and return the axes.
+
+    Returns
+    -------
+    The 3D axes, when stop is False.
+    """
+    Z = np.abs(Z) if np.iscomplexobj(Z) else np.asarray(Z, dtype=float)
+    if Z.ndim != 2:
+        raise ValueError(f"mesh needs a 2D matrix, got shape {Z.shape}")
+    ny, nx = Z.shape
+    x = np.arange(nx) if x is None else np.asarray(x)
+    y = np.arange(ny) if y is None else np.asarray(y)
+    if x.shape != (nx,) or y.shape != (ny,):
+        raise ValueError(
+            f"x needs {nx} values (columns of Z) and y needs {ny} (rows), got {x.shape} and {y.shape}"
+        )
+    X, Y = np.meshgrid(x, y)
+
+    if ax is None:
+        ax = plt.figure(figsize=(10, 7)).add_subplot(projection="3d")
+    surf = ax.plot_surface(
+        X, Y, Z, cmap=cmap, rcount=min(ny, max_lines), ccount=min(nx, max_lines),
+        shade=False, linewidth=0.6, antialiased=True,
+    )
+    # Colour each line by its height, then make the faces opaque white
+    edges = surf.to_rgba(surf.get_array())
+    surf.set_array(None)
+    surf.set_facecolor("white")
+    surf.set_edgecolor(edges)
+
+    if stop:
+        plt.show()
+        raise SystemExit("stopped after mesh()")
+    return ax
 
 def phase(spec, phases, ax=0):
     """Phase 1D spectrum up to 2nd-order
@@ -457,7 +480,7 @@ def phase(spec, phases, ax=0):
             spec = np.transpose(spec)
     return spec
 
-def mphase(data,fine=0,ax=1):
+def mphase(data,fine=0,ax=1,stop=True):
     """Manual phasing with matplotlib widget for 1D or 2D data
     Parameters
     ----------
@@ -467,6 +490,15 @@ def mphase(data,fine=0,ax=1):
         scale the ph1 value range by some factor as (ph1/fine)
     ax : int
         For 2D phasing choose which axis to apply phases over (default = 1)
+    stop : bool
+        The script waits while the window is open. When it is closed:
+        stop=True (the default) stops the script and shows the final phases;
+        stop=False returns them, so the script can carry on with
+        phase(data, mphase(data, stop=False)).
+
+    Returns
+    -------
+    [ph0, ph1, ph2, offset], when stop is False.
     """
     
     if data.ndim == 1:
@@ -510,8 +542,6 @@ def mphase(data,fine=0,ax=1):
         ph0.on_changed(update); ph1.on_changed(update)
         ph2.on_changed(update); off.on_changed(update)
         b.on_clicked(press)
-        # b.close_event(sys.exit()) #try
-        fig.canvas.mpl_connect('close_event', sys.exit())
         plt.show(block=True)
         plt.close('all')
         
@@ -569,7 +599,10 @@ def mphase(data,fine=0,ax=1):
         b.on_clicked(press)
         plt.show(block=True)
         plt.close('all')
-    return [ph0.val,ph1.val,ph2.val,off.val]
+    phases = [ph0.val,ph1.val,ph2.val,off.val]
+    if stop:
+        raise SystemExit(f"stopped after mphase(); phases = {phases}")
+    return phases
 
 def autophase(spec,n,phase2='no'):
     """Automatically phases spectrum up to second order."""
@@ -599,7 +632,7 @@ def autophase(spec,n,phase2='no'):
         for r in range(len(i)):
             Iter1[k,r] = np.sum(np.real(phase(spec,[ph0_1[k],360*i[r],ph2_1[k],round(BestOffset[k])])))
         M_ph1[k] = np.max(np.abs(Iter1[k,:]))
-        ph1_1[k] = i[np.argwhere(abs(Iter1[k,:]) == M_ph1[k])]
+        ph1_1[k] = i[np.argwhere(abs(Iter1[k,:]) == M_ph1[k])].item()
         
         #Find zero-order phase
         for r in range(len(j)):
@@ -608,7 +641,7 @@ def autophase(spec,n,phase2='no'):
         a = np.argwhere(np.real(Iter3[k,:]) == M_ph0[k])
         if len(a) > 1:
             a = a[1]
-        ph0_1[k] = j[a]
+        ph0_1[k] = j[a].item()
         
         if phase2 == 'yes':
         #Find second-order phase and offset
@@ -619,7 +652,7 @@ def autophase(spec,n,phase2='no'):
         
             BestOffsetIndex = int( np.min( np.argwhere(abs(M_ph2[k,:]) == np.max(abs(M_ph2[k,:]))) ))
             BestOffset[k] = offsets[BestOffsetIndex]
-            ph2_1[k] = l[np.argwhere((abs(Iter2[k,BestOffsetIndex])) == abs(M_ph2[k,BestOffsetIndex]))]
+            ph2_1[k] = l[np.argwhere((abs(Iter2[k,BestOffsetIndex])) == abs(M_ph2[k,BestOffsetIndex]))].item()
     
         else:
             BestOffset[k] = 0
@@ -646,7 +679,7 @@ def autophase(spec,n,phase2='no'):
     # plt.gca().invert_xaxis()
     # plt.legend(loc='upper right')
     
-    phases = np.round_(phases,0)
+    phases = np.round(phases,0)
     print('[%d, %d, %d, %d]' % (phases[0],phases[1],phases[2],phases[3]))
     return phases
 
@@ -876,7 +909,7 @@ def fiso(spec,SH = 7/9,q=3,unit='kHz',s=1):
             DW1 = float(lines[i+1].split()[0])
     SW1 = 1/DW1 #Hz
             
-    path = cwd + "\pdata\\1"
+    path = cwd + "\\pdata\\1"
     os.chdir(path)
     h=open("proc2s", mode='r') ##Pulling from proc2
     lines=h.readlines()
@@ -995,7 +1028,7 @@ def PCA(matrix,r):
     
     return z
 
-def cadzow(fid,p=10, plot ='no'):
+def cadzow(fid,p=10, plot ='no', stop=True):
     """Create Hankel matrix and use SVD to denoise fid
     
     Parameters
@@ -1005,6 +1038,11 @@ def cadzow(fid,p=10, plot ='no'):
     p : int
         percentage of first-amount of singular values to ignore when determining how many to discard
         Default = 10 %
+    plot : str
+        'yes' plots the derivative of the singular values, to choose the cut-off
+    stop : bool
+        With plot='yes': True (the default) stops the script after the plot, as it
+        always has; False plots and carries on denoising.
     """
     l = round(len(fid)/2)
     #print(l)
@@ -1026,7 +1064,8 @@ def cadzow(fid,p=10, plot ='no'):
         #plt.yscale('log')
         plt.ylabel('Deriv. Singular Value Magnitude')
         plt.xlabel('Singular Value Entry')
-        sys.exit()
+        if stop:
+            raise SystemExit("stopped after cadzow(plot='yes')")
     
     r = np.argmax(s1[round((p/100)*len(s1)):]) + round((p/100)*len(s1)) #% of SV's to not look at
     print('Ignoring first %d percent of singular values for cut-off' %p)
@@ -1337,6 +1376,11 @@ def simJ(M, J, sw, zf, r2):
     
     return spec / max(spec)
 
+# Adapted from the RMEA package (Simple MATLAB and Python Scripts for Multi-Exponential
+# Analysis), (c) 2024 Technical University of Denmark, by Armin Afrough, Rasoul Mokhtari
+# and Karen L. Feilberg. Distributed under the 3-Clause BSD License: see
+# LICENSES/RMEA-BSD-3-Clause.txt. Cite as: A. Afrough, R. Mokhtari, K. L. Feilberg, Magn.
+# Reson. Chem. 2024, doi:10.1002/mrc.5453.
 def rmea1d(t,m,tau,lam):
     """RMEA1D Performs 1D regularized multi-exponential analysis.
     t: time points
@@ -1356,7 +1400,8 @@ def rmea1d(t,m,tau,lam):
 
 def Lcurve(t, m, tau, lam):
     """
-    Populate an L-curve for rmea1d
+    Populate an L-curve for rmea1d and plot it.
+    Returns the solution norms and residual norms, one per lambda.
     """
     n = []; rn = []
     for i,j in enumerate(lam):
@@ -1387,13 +1432,8 @@ def Lcurve(t, m, tau, lam):
     for i,t in enumerate(n):
         plt.text(rn[i], n[i], f'{lam[i]: .3f}', fontsize=12)
     
-    g=open('LCurve_results.txt','w')
-    for j,t in enumerate(n):
-        g.write('%.2f, %.2f, %.2f \n' %(lam[j], n[j], rn[j]))
-    g.close()
-        
     #Lcurve function should have a derivative finder
-    sys.exit()
+    return n, rn
     
 
 def xcot_root(n, BT, rho, D):    # returns the nth root of x*cot(x) - b, starting with n = 0
@@ -1415,6 +1455,12 @@ def pore_sph(T2, n=0, BT=0.99, rho=200*1e-9, D=2.2*1e-9):
     
     return a
     
+# Adapted from the RMEA package (Simple MATLAB and Python Scripts for Multi-Exponential
+# Analysis), (c) 2024 Technical University of Denmark, by Armin Afrough, Rasoul Mokhtari
+# and Karen L. Feilberg. Distributed under the 3-Clause BSD License: see
+# LICENSES/RMEA-BSD-3-Clause.txt. Cite as: A. Afrough, R. Mokhtari, K. L. Feilberg, Magn.
+# Reson. Chem. 2024, doi:10.1002/mrc.5453.
+# Modified: solved with scipy.optimize.nnls instead of cvxpy, and m's shape is checked.
 def rmea2d(t1,t2,m,tau1,tau2,s1,s2,lambda_value):
     '''RMEA2D Performs 2D regularized multi-exponential analysis on 
     experimental data. 
@@ -1422,7 +1468,13 @@ def rmea2d(t1,t2,m,tau1,tau2,s1,s2,lambda_value):
     corresponding to time constants tau are computed using regularization
     parameter lambda_value. The computed data at discrete time points are 
     returned in mc.
-    Developer: Armin Afrough'''
+    Developer: Armin Afrough
+
+    m must have shape (len(t2), len(t1)). Solved as non-negative least squares
+    (scipy.optimize.nnls), as RMEA's MATLAB rmea2d.m does with lsqnonneg.'''
+    m = np.asarray(m)
+    if m.shape != (len(t2), len(t1)):
+        raise ValueError(f"m needs shape (len(t2), len(t1)) = ({len(t2)}, {len(t1)}), got {m.shape}")
     K1 = np.exp(-np.outer(t1, 1.0 / tau1)) # kernel of the 1st dimension
     K2 = np.exp(-np.outer(t2, 1.0 / tau2)) # kernel of the 2nd dimension
     U1, SS1, V1T = svds(K1,k=s1); S1 = np.diag(SS1); V1 = V1T.T; # singular value decomposition, 1st dimension
@@ -1433,18 +1485,10 @@ def rmea2d(t1,t2,m,tau1,tau2,s1,s2,lambda_value):
     A=S@V.T # forward mapping matrix
     b=U.T@m.T.flatten() # compressing the rhs vector
     
-    # Setting the Sparse Problem
-    sA = sp.csr_matrix(A)     
-    sE = lambda_value * sp.eye(A.shape[1])
-    sC = sp.vstack([sA, sE])
-    sP=np.hstack((b, np.zeros(A.shape[1])))        
-    
-    # Define the Optimization Problem and Solving it
-    xc = cp.Variable(A.shape[1], nonneg=True)
-    objective = cp.Minimize(cp.norm(sC @ xc- sP, 2))
-    problem = cp.Problem(objective)
-    problem.solve(verbose=False, solver=cp.CLARABEL)
-    x=xc.value
+    # Regularised problem [A; lambda*I] x = [b; 0], x >= 0
+    C = np.vstack((A, lambda_value * np.eye(A.shape[1])))
+    p = np.hstack((b, np.zeros(A.shape[1])))
+    x = nnls(C, p, maxiter=50*C.shape[1])[0]
     f= np.reshape(x,[tau1.shape[0], tau2.shape[0]]).T
     mc=V.T@x; mc=S@mc; mc=U@mc;
     mc = np.reshape(mc,[m.shape[1], m.shape[0]]).T;

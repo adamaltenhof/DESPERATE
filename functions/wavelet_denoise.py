@@ -11,10 +11,7 @@ Created on Wed Mar 24 16:02:47 2021
 
 import numpy as np
 import pywt
-from scipy.ndimage.filters import maximum_filter
-import matplotlib.pyplot as plt
-import sys
-import functions as proc
+from scipy.ndimage import maximum_filter
 
 def wavelet_denoise(level, data, region_spec, wave = 'bior2.4', threshold = 'mod', alpha = 0):
     """
@@ -165,14 +162,14 @@ def find_peak_region(signal, thresh = 10, nthresh = 4.5):
     regions = np.zeros(len(s0))
     deriv = base_deriv(s0)
     #determine noise level for thresholding
-    sn=np.int(0); nspts = len(s0) // 16
+    sn=int(0); nspts = len(s0) // 16
     tempNoise = np.zeros(16)
     for i in range(16):
         tempNoise[i] = np.std(deriv[sn+(i*nspts):nspts*(i+1)])
     noise = np.min(tempNoise)
     noise *= nthresh
     # use moving window to determine peak regions
-    window = np.int(len(s0)*0.0015)
+    window = int(len(s0)*0.0015)
     regions = np.zeros(len(s0))
     for i in range(window, len(s0)-window):
         minr = np.min(np.abs(deriv[i-window:i+window]))

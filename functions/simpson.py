@@ -1,101 +1,77 @@
 #Functions for processing SIMPSON data and some numerical tools
 import numpy as np
 import matplotlib.pyplot as plt
-import pandas
 
-def read(name,lb,plot):
-    """Read SIMPSON file; preferrably the FID"""
+
+def _load(name):
+    """Parse a SIMPSON text file.
+
+    Layout: a KEY=value header (NP=, SW=, ...), a line DATA, one 'real imag' pair
+    per line, and a line END. Returns the complex data and the header as a dict.
+    """
+    with open(name, mode='r') as g:
+        lines = [line.strip() for line in g]
+    try:
+        start = lines.index('DATA') + 1
+        end = lines.index('END', start)
+    except ValueError:
+        raise ValueError(f"{name}: not a SIMPSON file (no DATA ... END block)") from None
+    header = {}
+    for line in lines[:start - 1]:
+        if '=' in line:
+            key, value = line.split('=', 1)
+            header[key.strip()] = value.strip()
+    data = np.array([[float(v) for v in line.split()] for line in lines[start:end]])
+    expected = int(header['NP']) * int(header.get('NI', 1))
+    if data.shape != (expected, 2):
+        raise ValueError(f"{name}: header says {expected} points, DATA block has {data.shape}")
+    return data[:, 0] + 1j*data[:, 1], header
+
+def read(name, plot='no'):
+    """Read a SIMPSON file, preferably the FID. Returns (fid, SW).
+
+    The data are returned as stored: no normalisation, no line broadening
+    (apply those separately). This was read3; the old read and read2 lost the
+    real part of every point (they returned imag + i*imag).
+    """
+    if plot not in ('yes', 'no'):
+        raise ValueError(
+            f"plot must be 'yes' or 'no', got {plot!r}. read() no longer takes lb: "
+            "normalise and line-broaden the returned fid yourself")
     
-    refid = np.array(pandas.read_csv(name, sep=' ',skiprows=[0,1,2,3], skipfooter=1,
-                    engine='python',index_col=0))
-    imfid = np.array(pandas.read_csv(name, sep=' ',skiprows=[0,1,2,3], skipfooter=1,
-                    engine='python',index_col=1))
-    fid = refid+1j*(imfid)
-    
-    g=open(name, mode='r')
-    lines=g.readlines()
-    g.close()
-    td = int(lines[1].split('=')[1])
-    SW = float(lines[2].split('=')[1])
+    fid, header = _load(name)
+    td = int(header['NP'])
+    SW = float(header['SW'])
     DW = 1/SW
     time = np.linspace(0, DW*float(td), num=td)
     
+    
     fid = np.reshape(fid,(td,))
+        
+    if plot == 'yes':
+        plt.subplot(211)
+        plt.plot(time,np.real(fid),'b')
+        plt.title('Real')
+        plt.subplot(212)
+        plt.plot(time,np.imag(fid),'r')
+        plt.title('Imaginary')
+        plt.xlabel('Time (s)')
+    
+    return fid, SW
+
+def scale_decay(fid, SW, lb=0):
+    """Normalise a FID to its maximum and multiply it by exp(-t/lb).
+
+    This is what the old read(name, lb, plot) did after loading. lb is a decay
+    time constant in seconds (not a line broadening in Hz); 0 means no decay.
+    """
+    td = len(fid)
+    DW = 1/SW
+    time = np.linspace(0, DW*float(td), num=td)
     fid = fid/np.max(fid)
-    
-    if lb!=0:
-        fid = np.multiply( fid, np.exp(-time/lb) )
-        
-    if plot == 'yes':
-        plt.subplot(211)
-        plt.plot(time,np.real(fid),'b')
-        plt.title('Real')
-        plt.subplot(212)
-        plt.plot(time,np.imag(fid),'r')
-        plt.title('Imaginary')
-        plt.xlabel('Time (s)')
-    
-    return fid, SW
-
-def read2(name,plot='no'):
-    """Read SIMPSON file; preferrably the FID"""
-    
-    refid = np.array(pandas.read_csv(name, sep=' ',skiprows=[0,1,2,3], skipfooter=1,
-                    engine='python',index_col=0))
-    imfid = np.array(pandas.read_csv(name, sep=' ',skiprows=[0,1,2,3], skipfooter=1,
-                    engine='python',index_col=1))
-    fid = refid+1j*(imfid)
-    
-    
-    g=open(name, mode='r')
-    lines=g.readlines()
-    g.close()
-    td = int(lines[1].split('=')[1])
-    SW = float(lines[2].split('=')[1])
-    DW = 1/SW
-    time = np.linspace(0, DW*float(td), num=td)
-    
-    fid = np.reshape(fid,(td,))
-        
-    if plot == 'yes':
-        plt.subplot(211)
-        plt.plot(time,np.real(fid),'b')
-        plt.title('Real')
-        plt.subplot(212)
-        plt.plot(time,np.imag(fid),'r')
-        plt.title('Imaginary')
-        plt.xlabel('Time (s)')
-    
-    return fid, SW
-
-
-def read3(name,plot='no'):
-    """Read SIMPSON file; preferrably the FID"""
-    
-    g=open(name, mode='r')
-    lines=g.readlines()
-    g.close()
-    td = int(lines[1].split('=')[1])
-    SW = float(lines[2].split('=')[1])
-    DW = 1/SW
-    time = np.linspace(0, DW*float(td), num=td)
-    
-    d = np.loadtxt(name, skiprows = 5, max_rows = td)
-    
-    fid = d[:,0]+1j*(d[:,1])
-    
-    fid = np.reshape(fid,(td,))
-        
-    if plot == 'yes':
-        plt.subplot(211)
-        plt.plot(time,np.real(fid),'b')
-        plt.title('Real')
-        plt.subplot(212)
-        plt.plot(time,np.imag(fid),'r')
-        plt.title('Imaginary')
-        plt.xlabel('Time (s)')
-    
-    return fid, SW
+    if lb != 0:
+        fid = np.multiply(fid, np.exp(-time/lb))
+    return fid
 
 def freqaxis(spec,SW,off = 0):
     """Frequency Axis in kHz"""

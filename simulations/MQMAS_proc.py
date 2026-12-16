@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import sys
-sys.path.insert(0,'/Users/SRG/Documents/Adam/Python/SSNMR/functions')
+import os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'functions'))
 import numpy as np
 import functions as proc
 import simpson as simproc
@@ -11,7 +12,10 @@ import time
 start_time = time.time()
 
 
-fid,SW = simproc.read('MQMAS_echo_sync.fid', lb=0, plot='no') #This normalizes FID
+fid,SW = simproc.read('MQMAS_echo_sync.fid', plot='no') #This normalizes FID
+
+
+fid = simproc.scale_decay(fid, SW, lb=0)
 fid = simproc.noise(fid, 0.1) #Adds noise as a % of max intensity
 
 #Simulation params:
