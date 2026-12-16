@@ -18,7 +18,7 @@ I will attempt to maintain DESPERATE here as a continuation of rschurko/DESPERAT
 
 ## Features
 - wavelet_denoise.py contains all wavelet denoising functions; wavelet_denoise and wavelet_denoise2 are for 1D and 2D spectra, respectively
-- functions.py contains some processing functions for Topspin data including loading FID's or SER's, FFT, window functions, phasing, automatic phasing, a manual phasing widget, Cadzow denoising, and PCA denoising
+- functions.py contains some processing functions for Topspin data including loading FID's or SER's, FFT, window functions, phasing, automatic phasing (to second order), a manual phasing widget, Cadzow denoising, and PCA denoising
 - simpson.py contains some processing functions for simulated data that are in this distribution
 - example 1D and 2D simulated and experimental datasets and processing scripts are included
 
