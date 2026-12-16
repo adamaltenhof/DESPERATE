@@ -6,21 +6,49 @@ DESPERATE is a Python library for processing and denoising NMR spectra
 I will attempt to maintain DESPERATE here as a continuation of rschurko/DESPERATE.
 
 ## Requirements
-- All testing has been done with Python 3.10 and newer
-- NumPy
-- SciPy
-- matplotlib
-- PyWavelets
-- nmrglue (mainly optional)
+- Python 3.10 or newer (tested with 3.13)
+- NumPy, SciPy, matplotlib, PyWavelets
+
+The example scripts in `Experimental Datasets/` and `simulations/` also use nmrglue and
+tabulate; the library itself does not.
 
 ## Installation
-- pip #
+DESPERATE is not on PyPI yet. Clone the repository and put its `src` folder on the Python path:
+
+```python
+import sys
+sys.path.insert(0, "/path/to/DESPERATE/src")
+
+from desperate import processing, wavelet
+from desperate.io import load_fid
+```
+
+Scripts written for earlier versions keep working unchanged: add the repository's `functions`
+folder to the path and `import functions as proc`, `import wavelet_denoise as wave`,
+`import simpson`, as before.
 
 ## Features
-- wavelet_denoise.py contains all wavelet denoising functions; wavelet_denoise and wavelet_denoise2 are for 1D and 2D spectra, respectively
-- functions.py contains some processing functions for Topspin data including loading FID's or SER's, FFT, window functions, phasing, automatic phasing (to second order), a manual phasing widget, Cadzow denoising, and PCA denoising
-- simpson.py contains some processing functions for simulated data that are in this distribution
-- example 1D and 2D simulated and experimental datasets and processing scripts are included
+The code is in `src/desperate/`, one module per topic:
+
+- `io`: read TopSpin data (`load_fid` for 1D fid, `load_ser` for 2D ser, `read_acqus`) and build
+  referenced frequency axes (`freq_axis_f2`, `freq_axis_f1`)
+- `processing`: zero-filling, apodisation, Fourier transforms, phasing, automatic phasing (to
+  second order), SNR, signal regions and polynomial baseline correction (`baseline_poly`)
+- `wavelet`: stationary wavelet denoising; `wavelet_denoise` and `wavelet_denoise2` for 1D and
+  2D spectra
+- `denoise`: Cadzow and PCA denoising
+- `cpmg`: (W)CPMG echo trains: `coadd` with optional echo alignment by cross-correlation,
+  T2 and saturation-recovery fits
+- `relaxation`: regularised multi-exponential inversion (`rmea1d`, `rmea2d`), L-curve, pore size
+- `mqmas`: MQMAS shearing (`mqproc`) and the isotropic F1 axis (`fiso`)
+- `pureshift`: TSE-PSYCHE pure-shift processing
+- `simpson`: reading and processing SIMPSON simulations
+- `simulate`: simulated J-coupled spectra
+- `plotting`: contour and MATLAB-style mesh plots, 2D plots, and a manual phasing widget
+- `functions`: every function under its original name, for code written for `functions.py`
+
+Example 1D and 2D simulated and experimental datasets with processing scripts are included in
+`simulations/` and `Experimental Datasets/`.
 
 ## Citing
 If you use DESPERATE please cite the following:
