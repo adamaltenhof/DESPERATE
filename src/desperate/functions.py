@@ -4,6 +4,7 @@ New code can import from the topic modules instead, e.g. from desperate.processi
 """
 
 from .io import (  # noqa: F401
+    read_acqus,
     load_fid as loadfid,
     load_ser as loadfid2,
     get_group,

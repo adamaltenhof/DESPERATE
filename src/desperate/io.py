@@ -5,6 +5,30 @@ import numpy as np
 import os
 
 
+def read_acqus(name="acqus"):
+    """Return the single-value parameters of a TopSpin acqus file as a dict.
+
+    Keys without the ##$ prefix, e.g. read_acqus()['SW_h']. Numbers become floats,
+    <text> values strings; array parameters (D, P, L, ...) are not included.
+    """
+    params = {}
+    with open(name, mode='r') as g:
+        for line in g:
+            if line.startswith('##$') and '=' in line:
+                key, value = line[3:].split('=', 1)
+                value = value.strip()
+                if value.startswith('('):
+                    continue
+                if value.startswith('<') and value.endswith('>'):
+                    params[key] = value[1:-1]
+                else:
+                    try:
+                        params[key] = float(value)
+                    except ValueError:
+                        params[key] = value
+    return params
+
+
 def load_fid(name,plot='no'):
     """loads Topspin FID with optional plotting"""
     

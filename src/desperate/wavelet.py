@@ -91,7 +91,8 @@ def wavelet_denoise2(level, data, region_spec, wave = 'bior2.2', threshold = 'mo
     """
     #F1proj = np.max(data, axis = 0)
     coeffs = pywt.swt2(data, wave, level = level)
-    coeffin = np.copy(coeffs)
+    # copy before thresholding; np.copy fails on this ragged list with NumPy >= 1.24
+    coeffin = [(c[0].copy(), tuple(d.copy() for d in c[1])) for c in coeffs]
     for i in range(len(coeffs)):
         temp = coeffs[i]
         lam = calc_lamb(temp[0], region_spec) #lam comes from approx. component
