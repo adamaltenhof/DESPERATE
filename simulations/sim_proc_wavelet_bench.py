@@ -13,7 +13,7 @@ import matplotlib as mpl
 import time
 start_time = time.time()
 
-ph = [558.67, 92160.09, 0, 0]
+ph = [118, 92160, 0, 0]  # autophase on the reference (2026); was [558.67, 92160.09, 0, 0] for the mirrored data
 zf = 2**18 #optional larger 0-fill
 
 ##Get reference with no noise
@@ -28,8 +28,13 @@ noisey = [ 0.05, 0.1, 0.15, 0.2, 0.3, 0.4]
 kk = len(noisey)
 
 freq = simproc.freqaxis(specref,SW)
-a = simproc.nearest(freq,-73.2395) ##Allows me to change ZF and retain peak indices
-b = simproc.nearest(freq,145.514)
+# SNR points from Sn_CPMG_id.tcl (119Sn, aniso -658.6 ppm, eta 0, 223.7 MHz): the CSA horn at
+# +73.7 kHz and the plateau at the edge, -147.3 kHz. Highest reference point within 2 kHz,
+# so the points sit on spikelets. (Until 2026 these were tuned to the old reader's mirrored spectrum.)
+w = simproc.nearest(freq, 71.7), simproc.nearest(freq, 75.7)
+a = w[0] + int(np.argmax(np.real(specref[w[0]:w[1]])))
+w = simproc.nearest(freq, -147.3), simproc.nearest(freq, -145.3)
+b = w[0] + int(np.argmax(np.real(specref[w[0]:w[1]])))
 
 j = int(len(specref)/2)
 
