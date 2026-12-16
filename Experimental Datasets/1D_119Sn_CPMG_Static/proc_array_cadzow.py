@@ -7,7 +7,6 @@ import simpson as simproc
 import time
 import matplotlib.pyplot as plt
 import matplotlib as mpl
-from tabulate import tabulate
 start_time = time.time()
 
 ##Script will loop over array of Sn spectra
@@ -97,7 +96,11 @@ for i in range(len(snrpin)):
 # create header
 head = ['ns', 'SNRpp_in', 'SNRpp_out', 'SSIM_in', 'SSIM_out']
 # display table
-print(tabulate(data, headers=head, tablefmt="pretty", floatfmt="5.4f"))
+cells = [[f"{v:.4f}" if isinstance(v, float) else str(v) for v in row] for row in data]
+widths = [max([len(str(h))] + [len(r[c]) for r in cells]) for c, h in enumerate(head)]
+print("  ".join(str(h).rjust(w) for h, w in zip(head, widths)))
+for r in cells:
+    print("  ".join(v.rjust(w) for v, w in zip(r, widths)))
 #generate ns counter at end
 
 print('Finished!')

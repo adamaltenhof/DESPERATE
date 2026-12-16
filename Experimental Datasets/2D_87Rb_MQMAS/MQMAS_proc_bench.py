@@ -9,7 +9,6 @@ import wavelet_denoise as wave
 import matplotlib.pyplot as plt
 import matplotlib as mpl
 import time
-from tabulate import tabulate
 start_time = time.time()
 
 cwd = (os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd())
@@ -217,7 +216,11 @@ for i in range(len(SSIMin1)):
 head = ['Exp','SNRF1_in','SNRF1_out', 'SNRF2_in','SNRF2_out', 'SSIM_in1', 'SSIM_out1', 
         'SSIM_in2', 'SSIM_out2', 'SSIM_in3', 'SSIM_out3']
 # display table
-print(tabulate(data, headers=head, tablefmt="pretty", floatfmt="5.4f"))
+cells = [[f"{v:.4f}" if isinstance(v, float) else str(v) for v in row] for row in data]
+widths = [max([len(str(h))] + [len(r[c]) for r in cells]) for c, h in enumerate(head)]
+print("  ".join(str(h).rjust(w) for h, w in zip(head, widths)))
+for r in cells:
+    print("  ".join(v.rjust(w) for v, w in zip(r, widths)))
 
 os.chdir(cwd)
 

@@ -10,7 +10,6 @@ import time
 import matplotlib.pyplot as plt
 import subprocess
 from subprocess import Popen
-from tabulate import tabulate
 start_time = time.time()
 
 path = os.getcwd()
@@ -140,7 +139,11 @@ data= [["%.1f"%DD,  "%.1f"%diso, "%.1f"%aniso, "%.2f"%eta, "%d"%alpha ,"%d"%beta
 # create header
 head = ['d (Hz)', '\u03B4iso (ppm)', '\u03B4 (ppm)', '\u03B7', '\u03B1', '\u03B2']
 # display table
-print(tabulate(data, headers=head, tablefmt="pretty", floatfmt="5.1f"))
+cells = [[f"{v:.1f}" if isinstance(v, float) else str(v) for v in row] for row in data]
+widths = [max([len(str(h))] + [len(r[c]) for r in cells]) for c, h in enumerate(head)]
+print("  ".join(str(h).rjust(w) for h, w in zip(head, widths)))
+for r in cells:
+    print("  ".join(v.rjust(w) for v, w in zip(r, widths)))
 #generate ns counter at end
 
 print('Finished!')

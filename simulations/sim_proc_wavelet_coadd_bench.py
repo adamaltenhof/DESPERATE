@@ -9,7 +9,6 @@ import wavelet_denoise as wave
 import matplotlib.pyplot as plt
 import matplotlib as mpl
 import time
-from tabulate import tabulate
 start_time = time.time()
 
 ph = [558.67, 92160.09, 0, 0]
@@ -98,7 +97,11 @@ for i in range(len(snrpin)):
 # create header
 head = ['SNRpp_in','SNRpp_out', 'SSIM_in', 'SSIM_out', 'SSIM_in_low', 'SSIM_out_low']
 # display table
-print(tabulate(data, headers=head, tablefmt="pretty", floatfmt="5.4f"))
+cells = [[f"{v:.4f}" if isinstance(v, float) else str(v) for v in row] for row in data]
+widths = [max([len(str(h))] + [len(r[c]) for r in cells]) for c, h in enumerate(head)]
+print("  ".join(str(h).rjust(w) for h, w in zip(head, widths)))
+for r in cells:
+    print("  ".join(v.rjust(w) for v, w in zip(r, widths)))
 
 print('Finished!')
 print("-- %5.5f s Run Time --" % (time.time() - start_time))
