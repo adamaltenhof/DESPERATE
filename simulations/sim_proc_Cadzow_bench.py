@@ -6,7 +6,6 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 os.chdir(os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd())
 import numpy as np
 import functions as proc
-import urQRd1 as proc2
 import simpson as simproc
 import matplotlib.pyplot as plt
 import matplotlib as mpl
