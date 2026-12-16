@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import sys
 import os
-sys.path.insert(0,'/Users/SRG/Documents/Adam/Python/SSNMR/functions')
+sys.path.insert(0, os.path.join((os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd()), '..', '..', 'functions'))
 import numpy as np
 import functions as proc
 import simpson as simproc
@@ -12,8 +12,8 @@ import time
 import scipy
 start_time = time.time()
 
-cwd =  os.getcwd()
-os.chdir(cwd + '\\' + '21')
+cwd = (os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd())
+os.chdir(os.path.join(cwd, '21'))
 fid = proc.loadfid2('ser',plot='no')
 
 #Params:
@@ -25,7 +25,7 @@ base = 2 #base contour %'age
 spec = proc.mqproc(fid, SH = 7/9, zf1=nzf1, zf2=nzf2, lb1=0, lb2=5) 
 
 #Phase
-ph = [243 + 10, 797420 + 140, 0, 0]
+ph = [243 + 10, 797420 + 140 - 180*nzf2, 0, 0]  # mqproc no longer adds a hidden 180*zf2
 spec = proc.phase(spec,ph,ax=1)
 
 #2D SWT

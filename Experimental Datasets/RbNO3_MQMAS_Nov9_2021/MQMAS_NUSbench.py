@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import sys
 import os
-sys.path.insert(0,'/Users/SRG/Documents/GitHub/SSNMR/functions')
+sys.path.insert(0, os.path.join((os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd()), '..', '..', 'functions'))
 import numpy as np
 import nmrglue as ng
 import functions as proc
@@ -15,7 +15,7 @@ from tabulate import tabulate
 
 start_time = time.time()
 
-cwd =  os.getcwd()
+cwd = (os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd())
 
 ##1. Params:
 #Pick just two figures to compare
@@ -50,10 +50,10 @@ specin = np.zeros((nzf1,nzf2,m),dtype='complex')
 for j in range(m):
     if j == 0:
         fid = np.load('128t1_ref_FID_EXP20.npy')
-        os.chdir(cwd + '\\' + str(exp[j]))
+        os.chdir(os.path.join(cwd, str(exp[j])))
     else:
-        os.chdir(cwd + '\\' + str(exp[j]))
-        dct, data = ng.bruker.read(cwd+ '\\' + str(exp[j])) #load FID
+        os.chdir(os.path.join(cwd, str(exp[j])))
+        dct, data = ng.bruker.read(os.path.join(cwd, str(exp[j]))) #load FID
         ##NUS fcn
         f1nus = nus.prep(data, nzf2, ph0)
         
@@ -68,6 +68,8 @@ for j in range(m):
         ##end 
 
     ## Shear
+    # NOTE: mqproc no longer adds a hidden first-order phase of 180*zf2 (DESPERATE, 2026-12); phases chosen
+    # for the old mqproc (here applied before it, via nus.prep) may need -180*nzf2. Not updated: the NUS module is missing.
     spec = proc.mqproc(fid, SH = 7/9,zf1=nzf1, zf2=nzf2, lb1 = gb1, lb2 = gb2) 
     
     #Phase

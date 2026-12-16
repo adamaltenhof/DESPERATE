@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import sys
 import os
-sys.path.insert(0,'/Users/SRG/Documents/Adam/Python/SSNMR/functions')
+sys.path.insert(0, os.path.join((os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd()), '..', '..', 'functions'))
 import numpy as np
 import functions as proc
 import simpson as simproc
@@ -11,8 +11,8 @@ import matplotlib as mpl
 import time
 start_time = time.time()
 
-cwd =  os.getcwd()
-os.chdir(cwd + '\\' + '15')
+cwd = (os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd())
+os.chdir(os.path.join(cwd, '15'))
 fid = proc.loadfid2('ser',plot='no')
 
 # pad zero at front for coscos
@@ -42,7 +42,7 @@ spec = np.flip(spec,axis=0)
 
 #Phase
 #ph = [0,0, 0, 0]
-ph = [-43, 798080-240, 0, 0]
+ph = [-43, 798080-240 - 180*nzf2, 0, 0]  # mqproc no longer adds a hidden 180*zf2
 # ph = [361-32-6, 798382-340-80, 0, 0]
 # ph = [362-25 - 10, 798157 - 150, 0, 0]
 # ph = proc.autophase(spec[313,:],50,phase2='no')

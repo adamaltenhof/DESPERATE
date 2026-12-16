@@ -1,6 +1,6 @@
 import sys
 import os
-sys.path.insert(0,'/Users/SRG/Documents/Adam/Python/SSNMR/functions')
+sys.path.insert(0, os.path.join((os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd()), '..', '..', 'functions'))
 import numpy as np
 import functions as proc
 import simpson as simproc
@@ -15,12 +15,12 @@ start_time = time.time()
 ##Get High SNR ref spectrum for SSIM:
 gb = 5 #global gaussian broaden
 p = 15 # global cadzow % cut off
-path = 'C:\\Users\\SRG\\Documents\\Adam\\Spectromter_Data\\Pt(NH3)4Cl2_Sept28_2021\\' 
+path = (os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd()) 
 os.chdir( path ) #1k scan EXP
 fidcoadd = np.load('fid2k.npy')  ##Load the pre-processed 2k scan FID
 #fid, SW = proc.loadfid('fid',plot='no')  
 #cpmg, fidcoadd, dumspec = proc.coadd(fid,lb = 0, plot='no')
-#freq = proc.freqaxis(fidcoadd,SW)
+#freq = proc.freqaxis(np.zeros(proc.autozero(fidcoadd)))
 #fidcoadd = fidcoadd[1:]  #Weird glitch, need to throw out first point to balance
 fidcoadd = proc.gauss(fidcoadd,gb)
 ph = [326, 680344, -9343, 455]
@@ -53,10 +53,14 @@ specrecon[:,0] = specout
 for i in range(m-1):
     kk = 50 + i
     print(kk)
-    os.chdir( path + str(kk) )
-    fid, SW = proc.loadfid('fid',plot='no')  
+    os.chdir( os.path.join(path, str(kk)) )
+    fid = proc.loadfid('fid',plot='no')  
 
-    cpmg, fidcoadd, dumspec = proc.coaddg(fid) #save lb for cadzow
+    # proc.coaddg (Oct 2021) no longer exists: it stripped the 2*DECIM-1 filter points and aligned
+    # echoes on their real-part maximum, which is exactly coaddgen on the stripped fid.
+    # (The newer desperate.cpmg.coadd(fid, al='yes') aligns by cross-correlation instead.)
+    decim = int(round(proc.read_acqus()['DECIM']))
+    cpmg, fidcoadd = proc.coaddgen(fid[2*decim-1:], al='yes') #save lb for cadzow
     
     specintemp = proc.phase(proc.fft(proc.gauss(fidcoadd,gb)),ph)
     specin[:,i+1] = np.real(specintemp)/np.max(np.real(specintemp))
@@ -76,7 +80,7 @@ c = 0.000061038881768 #SSIMin of 2048 against itself has this difference from 1.
 SSIMin = SSIMin - c
 SSIMout = SSIMout - c
 
-freq = proc.freqaxis(fidcoadd,SW)
+freq = proc.freqaxis(np.zeros(proc.autozero(fidcoadd)))
 
 plt.figure(1)
 for i in range(len(snrpin)):

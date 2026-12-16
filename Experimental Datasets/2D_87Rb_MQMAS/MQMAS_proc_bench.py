@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import sys
 import os
-sys.path.insert(0,'/Users/SRG/Documents/GitHub/SSNMR/functions')
+sys.path.insert(0, os.path.join((os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd()), '..', '..', 'functions'))
 import numpy as np
 import functions as proc
 import simpson as simproc
@@ -12,7 +12,7 @@ import time
 from tabulate import tabulate
 start_time = time.time()
 
-cwd =  os.getcwd()
+cwd = (os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd())
 
 ##1. Params:
 #Pick just two figures to compare
@@ -38,7 +38,7 @@ specrecon = np.zeros((nzf1,nzf2,m),dtype='complex')
 specin = np.zeros((nzf1,nzf2,m),dtype='complex')
 for j in range(m):
     
-    os.chdir(cwd + '\\' + str(exp[j]))
+    os.chdir(os.path.join(cwd, str(exp[j])))
     fid = proc.loadfid2('ser',plot='no')
     ## SH = +7/9 for this coherence selection
     spec = proc.mqproc(fid, SH = 7/9, zf1=nzf1, zf2=nzf2, lb1 = gb1, lb2 = gb2) 
@@ -50,7 +50,7 @@ for j in range(m):
     #sys.exit()
     
     #Phase
-    ph = [243 + 10, 797420 + 140, 0, 0]
+    ph = [243 + 10, 797420 + 140 - 180*nzf2, 0, 0]  # mqproc no longer adds a hidden 180*zf2
     #ph = proc.autophase(spec[196,:],50,phase2='no')
     specin[:,:,j] = proc.phase(spec,ph,ax=1)
     

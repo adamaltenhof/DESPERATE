@@ -1,6 +1,6 @@
 import sys
 import os
-sys.path.insert(0,'/Users/SRG/Documents/Adam/Python/SSNMR/functions')
+sys.path.insert(0, os.path.join((os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd()), '..', '..', 'functions'))
 import numpy as np
 import functions as proc
 import simpson as simproc
@@ -19,7 +19,7 @@ gb = 5 #global gaussian broaden
 p = 15 # global cadzow % cut off
 zf = 2**14
 q = 3 #levels to use
-path = 'C:\\Users\\SRG\\Documents\\Adam\\Spectromter_Data\\Pt(NH3)4Cl2_Sept28_2021\\' 
+path = (os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd()) 
 os.chdir( path ) #1k scan EXP
 fidcoadd = np.load('fid2k.npy')  ##Load the pre-processed 2k scan FID
 fidcoadd = proc.gauss(fidcoadd,gb)
@@ -33,8 +33,8 @@ specout = np.real(specout)/np.max(np.real(specout))
 ##Move on to main loop
 m = 6
 
-os.chdir( path + '50' )
-freq = proc.freqaxis(spec,zf)
+os.chdir( os.path.join(path, '50') )
+freq = proc.freqaxis(spec)
 os.chdir( path )
 #sys.exit()
 l= simproc.nearest(freq,232.657) ##Allows me to change ZF and retain peak indices
@@ -60,8 +60,8 @@ for i in range(m-1):
         i = 5
     kk = 50 + i
     print(kk)
-    os.chdir( path + str(kk) )
-    fid, SW = proc.loadfid('fid',plot='no') 
+    os.chdir( os.path.join(path, str(kk)) )
+    fid = proc.loadfid('fid',plot='no') 
     if i == 5:
         i = 4
     cpmg, fidcoadd = proc.coadd(fid,MAS='yes') #save lb for cadzow

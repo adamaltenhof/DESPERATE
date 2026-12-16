@@ -1,14 +1,14 @@
-##TITLE= Parameter file, TopSpin 4.0.7
+##TITLE= Parameter file, TopSpin 4.1.1
 ##JCAMPDX= 5.0
 ##DATATYPE= Parameter Values
-##NPOINTS= 5	$$ modification sequence number
+##NPOINTS= 3	$$ modification sequence number
 ##ORIGIN= Bruker BioSpin GmbH
 ##OWNER= rschurko
-$$ 2022-05-10 18:54:31.946 -0400  SRG@DESKTOP-R5S7N7V
-$$ C:/Users/SRG/Documents/GitHub/SSNMR/Experimental Datasets/Na2SO4_NaCl_May10_2022/108/pdata/1/procs
-$$ process C:\Bruker\TopSpin4.0.7\prog\mod\proc1d.exe
-##$ABSF1= 145.4862
-##$ABSF2= -169.5104
+$$ 2022-05-10 16:13:32.316 -0400  rschurko@600wb1.magnet.fsu.edu
+$$ /opt/topspin4.1.1/data/altenhof/nmr/Na2SO4_NaCl_May10_2022/107/pdata/1/procs
+$$ process /opt/topspin4.1.1/prog/mod/dataserver
+##$ABSF1= 0
+##$ABSF2= 0
 ##$ABSG= 0
 ##$ABSL= 0
 ##$ALPHA= 0
@@ -78,7 +78,7 @@ $$ process C:\Bruker\TopSpin4.0.7\prog\mod\proc1d.exe
 ##$Mdd_LrZF= 0
 ##$Mdd_mod= 0
 ##$NCOEF= 0
-##$NC_proc= 2
+##$NC_proc= 1
 ##$NLEV= 6
 ##$NOISF1= 118.8193
 ##$NOISF2= 75.04375
@@ -134,6 +134,6 @@ $$ process C:\Bruker\TopSpin4.0.7\prog\mod\proc1d.exe
 ##$USERP5= <user>
 ##$WDW= 1
 ##$XDIM= 0
-##$YMAX_p= 363554483
-##$YMIN_p= -5125085
+##$YMAX_p= 357293638
+##$YMIN_p= -13065101
 ##END=

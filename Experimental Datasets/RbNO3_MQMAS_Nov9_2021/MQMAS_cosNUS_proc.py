@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import sys
 import os
-sys.path.insert(0,'/Users/SRG/Documents/GitHub/SSNMR/functions')
+sys.path.insert(0, os.path.join((os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd()), '..', '..', 'functions'))
 import numpy as np
 import functions as proc
 import simpson as simproc
@@ -13,14 +13,14 @@ import nmrglue as ng
 import NUS as nus
 start_time = time.time()
 
-cwd =  os.getcwd()
-os.chdir(cwd + '\\16')
+cwd = (os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd())
+os.chdir(os.path.join(cwd, '16'))
 
 ##Recover FID from NUS TS spectrum##
 # os.chdir(os.getcwd() + '\\pdata\\1')
 # dic, data = ng.bruker.read_pdata(dir=os.getcwd(), bin_files = ['2rr', '2ii'], 
 #                                  all_components=False)
-# os.chdir(cwd + '\\16')
+# os.chdir(os.path.join(cwd, '16'))
 # fid = data[0] +1j*data[1]
 # fid = np.fft.ifft2(fid)
 # fid = fid[0:256,0:512] ##Not totally needed, but can remove 0-fill
@@ -38,8 +38,8 @@ base = 2 #base contour %'age
 # ph0 = [359 +32.5+94, 700794 +240-96960+420, 0, 0]
 ph0 = [-43, 798080-240, 0, 0]
 
-# os.chdir(cwd + '\\' + str(exp[j]))
-dct, data = ng.bruker.read(cwd+ '\\' + '16') #load FID
+# os.chdir(os.path.join(cwd, str(exp[j])))
+dct, data = ng.bruker.read(os.path.join(cwd, '16')) #load FID
 ##NUS fcn
 f1nus = nus.prep(data, nzf2, ph0)
 
@@ -67,6 +67,8 @@ fid = np.fft.ifft(fid, axis = 1)
 ##end 
 
 ##Shearing
+# NOTE: mqproc no longer adds a hidden first-order phase of 180*zf2 (DESPERATE, 2026-12); phases chosen
+# for the old mqproc (here applied before it, via nus.prep) may need -180*nzf2. Not updated: the NUS module is missing.
 spec = proc.mqproc(fid, SH = -7/9, zf1=nzf1, zf2=nzf2, lb1=0, lb2=0) 
 
 fid2 = np.fft.ifft(spec,axis=0)

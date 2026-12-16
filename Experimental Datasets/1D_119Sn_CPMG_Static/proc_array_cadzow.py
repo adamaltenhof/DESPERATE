@@ -1,6 +1,6 @@
 import sys
 import os
-sys.path.insert(0,'/Users/SRG/Documents/Adam/Python/SSNMR/functions')
+sys.path.insert(0, os.path.join((os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd()), '..', '..', 'functions'))
 import numpy as np
 import functions as proc
 import simpson as simproc
@@ -14,8 +14,8 @@ start_time = time.time()
 ##Get High SNR ref spectrum for SSIM:
 gb = 22 #global gaussian broaden
 zf = 0
-os.chdir( 'C:\\Users\\SRG\\Documents\\Adam\\Spectromter_Data\\SnO_May30_2021\\10' ) #1k scan EXP
-fid, SW = proc.loadfid('fid',plot='no')  
+os.chdir(os.path.join((os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd()), '10')) #1k scan EXP
+fid = proc.loadfid('fid',plot='no')  
 cpmg, fidcoadd = proc.coadd(fid, plot='no')
 #cpmg, fidcoadd, dumspec = proc.coaddg(fid, plot='no')
 fidcoadd = fidcoadd[1:]  #Weird glitch, need to throw out first point to balance
@@ -31,7 +31,7 @@ b = simproc.nearest(freq,-170.9)
 a= simproc.nearest(freq,24.38)
 ##Move on to main loop
 
-path = 'C:\\Users\\SRG\\Documents\\Adam\\Spectromter_Data\\SnO_May30_2021\\'
+path = (os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd())
 m = 8
 
 SSIMin =  np.zeros(m)
@@ -43,8 +43,8 @@ snrpout =  np.zeros(m)
 for i in range(m):
     kk = 10 + i
     print(kk)
-    os.chdir( path + str(kk) )
-    fid, SW = proc.loadfid('fid',plot='no')  
+    os.chdir( os.path.join(path, str(kk)) )
+    fid = proc.loadfid('fid',plot='no')  
 
     cpmg, fidcoadd = proc.coadd(fid, plot='no') #save lb for cadzow
     fidcoadd = fidcoadd[1:]

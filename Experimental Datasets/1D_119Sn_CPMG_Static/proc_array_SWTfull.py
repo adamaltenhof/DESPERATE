@@ -1,6 +1,6 @@
 import sys
 import os
-sys.path.insert(0,'/Users/SRG/Documents/Adam/Python/SSNMR/functions')
+sys.path.insert(0, os.path.join((os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd()), '..', '..', 'functions'))
 import numpy as np
 import functions as proc
 import simpson as simproc
@@ -15,22 +15,22 @@ start_time = time.time()
 
 ##Get High SNR ref spectrum for SSIM:
 zf = 0#2**16 #global ZF
-os.chdir( 'C:\\Users\\SRG\\Documents\\Adam\\Spectromter_Data\\SnO_May30_2021\\10' ) #1k scan EXP
-fid, SW = proc.loadfid('fid',plot='no')  
+os.chdir(os.path.join((os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd()), '10')) #1k scan EXP
+fid = proc.loadfid('fid',plot='no')  
 #fid = proc.em(fid,0.3)
 #cpmg, fidcoadd, dumspec = proc.coadd(fid,lb = 0, plot='no')
-#freq = proc.freqaxis(fidcoadd,SW)
+#freq = proc.freqaxis(np.zeros(proc.autozero(fidcoadd)))
 ph = [95, 80480, -1750, 5600]
 spec = proc.phase(proc.fft(fid,zf),ph)
 #ph = proc.autophase(spec, 50, phase2='yes')
 spec = np.real(spec)/np.max(np.real(spec))
 
-freq = proc.freqaxis(fid,SW,zf)
+freq = proc.freqaxis(np.zeros(proc.autozero(fid, zf)))
 a = simproc.nearest(freq,23.38) ##Allows me to change ZF and retain peak indices
 b = simproc.nearest(freq,-175.94)
 
 ##Move on to main loop
-path = 'C:\\Users\\SRG\\Documents\\Adam\\Spectromter_Data\\SnO_May30_2021\\'
+path = (os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd())
 m = 8
 
 SSIMin =  np.zeros(m)
@@ -42,8 +42,8 @@ snrpout =  np.zeros(m)
 for i in range(m):
     kk = 10 + i
     print(kk)
-    os.chdir( path + str(kk) )
-    fid, SW = proc.loadfid('fid',plot='no')  
+    os.chdir( os.path.join(path, str(kk)) )
+    fid = proc.loadfid('fid',plot='no')  
     
     specintemp = proc.phase(proc.fft(fid,zf),ph)
     specin[:,i] = np.real(specintemp)/np.max(np.real(specintemp))

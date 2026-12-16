@@ -1,6 +1,6 @@
 import sys
 import os
-sys.path.insert(0,'/Users/SRG/Documents/GitHub/SSNMR/functions')
+sys.path.insert(0, os.path.join((os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd()), '..', '..', 'functions'))
 import numpy as np
 import functions as proc
 import simpson as simproc
@@ -13,7 +13,7 @@ import nmrglue.fileio.bruker as br
 import nmrglue.process.pipe_proc as pipe
 start_time = time.time()
 
-cwd =  os.getcwd()
+cwd = (os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd())
 
 ##Script will loop over array of Na spectra
 ##Get High SNR ref spectrum for SSIM:
@@ -29,8 +29,8 @@ k = 5 #8
 # th = 0.2
 
 #256 scan EXP
-os.chdir( cwd+ '\\' + '108')
-dic, fid = br.read(cwd + '\\' + '108')
+os.chdir( os.path.join(cwd, '108'))
+dic, fid = br.read(os.path.join(cwd, '108'))
 fid = br.remove_digital_filter(dic, fid)
 
 # fidcoadd = fidcoadd[1:]  #Weird glitch, need to throw out first point to balance
@@ -77,8 +77,8 @@ for i in range(m):
     kk = 108 - i
     print(kk)
     
-    os.chdir( cwd+ '\\' + str(kk))
-    dic, fid = br.read(cwd + '\\' + str(kk))
+    os.chdir( os.path.join(cwd, str(kk)))
+    dic, fid = br.read(os.path.join(cwd, str(kk)))
     fid = br.remove_digital_filter(dic, fid)
     
     specintemp = proc.phase(proc.fft(proc.gauss(fid,gb,c),zf),ph)

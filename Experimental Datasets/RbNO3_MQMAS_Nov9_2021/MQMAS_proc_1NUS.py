@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import sys
 import os
-sys.path.insert(0,'/Users/SRG/Documents/GitHub/SSNMR/functions')
+sys.path.insert(0, os.path.join((os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd()), '..', '..', 'functions'))
 import numpy as np
 import functions as proc
 import simpson as simproc
@@ -16,8 +16,8 @@ start_time = time.time()
 
 EXP = '31'
 
-cwd =  os.getcwd()
-os.chdir(cwd + '\\' + EXP)
+cwd = (os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd())
+os.chdir(os.path.join(cwd, EXP))
 
 # Params:
 base = 2 #base contour %'age
@@ -33,7 +33,7 @@ ph = [243 + 10 -6, 797420 + 140, 0, 0] #phases for F2
 xi = -24; xj = -40 #xlims
 yi = -22; yj = -38 #ylims
 
-dct, data = br.read(cwd+ '\\' + EXP) #load FID
+dct, data = br.read(os.path.join(cwd, EXP)) #load FID
 
 ##NUS fcn
 f1nus = nus.prep(data, nzf2, ph)  ##NOTE, not nzf1 but np1
@@ -59,6 +59,8 @@ fid = np.fft.ifft(fid, axis = 1)
 ##end 
 
 ##SH = +7/9 for this coherence selection
+# NOTE: mqproc no longer adds a hidden first-order phase of 180*zf2 (DESPERATE, 2026-12); phases chosen
+# for the old mqproc (here applied before it, via nus.prep) may need -180*nzf2. Not updated: the NUS module is missing.
 spec = proc.mqproc(fid, SH = 7/9, zf1=nzf1, zf2=nzf2, lb1=gb1, lb2=gb2) 
 
 #Need a shift and flips n such
