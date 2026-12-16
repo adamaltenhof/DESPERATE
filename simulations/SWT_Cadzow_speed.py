@@ -2,6 +2,8 @@
 import sys
 import os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'functions'))
+# work in this script's folder, where its data files are (as Spyder's Run does)
+os.chdir(os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd())
 import numpy as np
 import functions as proc
 import simpson as simproc
@@ -60,7 +62,7 @@ plt.plot(wtsize,wt2,'c*--',label = 'SWT w/ %d levels'%k2)
 plt.xlabel('Input Data Size (# pts.)')
 plt.ylabel('Computation Time (s)')
 plt.legend(loc='upper right')
-plt.grid(b=True, which='major', axis='both')
+plt.grid(visible=True, which='major', axis='both')
 plt.yscale('symlog')
 
 print('Finished!')

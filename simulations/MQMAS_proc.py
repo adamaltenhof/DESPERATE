@@ -2,6 +2,8 @@
 import sys
 import os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'functions'))
+# work in this script's folder, where its data files are (as Spyder's Run does)
+os.chdir(os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd())
 import numpy as np
 import functions as proc
 import simpson as simproc
@@ -68,7 +70,7 @@ ph = [278, 184280, 0, 0]
 spec = proc.phase(spec,ph,ax=1)
 
 #2D SWT
-spec, coeffs = wave.wavelet_denoise2(2, np.real(spec), 0, wave = 'bior2.2', threshold = 'mod', alpha = 0)
+spec, coeffin, coeffs = wave.wavelet_denoise2(2, np.real(spec), 0, wave = 'bior2.2', threshold = 'mod', alpha = 0)
 
 #SNRs
 a = np.unravel_index(spec.argmax(), spec.shape)

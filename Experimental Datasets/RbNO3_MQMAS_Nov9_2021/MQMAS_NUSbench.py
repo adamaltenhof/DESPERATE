@@ -260,7 +260,7 @@ head = ['NUS %','SNRF1_in','SNRF1_out', 'SNRF2_in','SNRF2_out', 'SSIM_in1', 'SSI
         'SSIM_in2', 'SSIM_out2', 'SSIM_in3', 'SSIM_out3']
 # display table
 cells = [[f"{v:.4f}" if isinstance(v, float) else str(v) for v in row] for row in data]
-widths = [max([len(str(h))] + [len(r[c]) for r in cells]) for c, h in enumerate(head)]
+widths = [max([len(str(h))] + [len(r[c]) for r in cells if c < len(r)]) for c, h in enumerate(head)]
 print("  ".join(str(h).rjust(w) for h, w in zip(head, widths)))
 for r in cells:
     print("  ".join(v.rjust(w) for v, w in zip(r, widths)))

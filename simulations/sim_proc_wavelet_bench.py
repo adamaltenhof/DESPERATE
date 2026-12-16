@@ -2,6 +2,8 @@
 import sys
 import os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'functions'))
+# work in this script's folder, where its data files are (as Spyder's Run does)
+os.chdir(os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd())
 import numpy as np
 import functions as proc
 import simpson as simproc
@@ -96,7 +98,7 @@ for i in range(len(snrpin)):
 head = ['SNRpp_in','SNRpp_out', 'SSIM_in', 'SSIM_out', 'SSIM_in_low', 'SSIM_out_low']
 # display table
 cells = [[f"{v:.4f}" if isinstance(v, float) else str(v) for v in row] for row in data]
-widths = [max([len(str(h))] + [len(r[c]) for r in cells]) for c, h in enumerate(head)]
+widths = [max([len(str(h))] + [len(r[c]) for r in cells if c < len(r)]) for c, h in enumerate(head)]
 print("  ".join(str(h).rjust(w) for h, w in zip(head, widths)))
 for r in cells:
     print("  ".join(v.rjust(w) for v, w in zip(r, widths)))

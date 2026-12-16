@@ -2,6 +2,8 @@
 import sys
 import os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'functions'))
+# work in this script's folder, where its data files are (as Spyder's Run does)
+os.chdir(os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.getcwd())
 import numpy as np
 import functions as proc
 import simpson as simproc
@@ -120,7 +122,7 @@ for j in range(m):
     #sys.exit()
     
     #Denoise 2D SWT
-    specrecon[:,:,j], coeffs = wave.wavelet_denoise2(2, np.real(spec2), 0, wave = 'bior2.2', threshold = 'mod', alpha = 0)
+    specrecon[:,:,j], coeffin, coeffs = wave.wavelet_denoise2(2, np.real(spec2), 0, wave = 'bior2.2', threshold = 'mod', alpha = 0)
 
     #SNRs
     a = np.unravel_index(spec.argmax(), spec.shape)
@@ -256,7 +258,7 @@ head = ['SNRF1_in','SNRF1_out', 'SNRF2_in','SNRF2_out', 'SSIM_in1', 'SSIM_out1',
         'SSIM_in2', 'SSIM_out2', 'SSIM_in3', 'SSIM_out3']
 # display table
 cells = [[f"{v:.4f}" if isinstance(v, float) else str(v) for v in row] for row in data]
-widths = [max([len(str(h))] + [len(r[c]) for r in cells]) for c, h in enumerate(head)]
+widths = [max([len(str(h))] + [len(r[c]) for r in cells if c < len(r)]) for c, h in enumerate(head)]
 print("  ".join(str(h).rjust(w) for h, w in zip(head, widths)))
 for r in cells:
     print("  ".join(v.rjust(w) for v, w in zip(r, widths)))
