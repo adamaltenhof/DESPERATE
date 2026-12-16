@@ -67,7 +67,10 @@ def mqproc(fid, SH = -7/9, q = 0, zf1=0, zf2=0, lb1=0, lb2=0):
         spec1 = spec1 * np.exp(1j*q*2*np.pi*np.outer(t1,freq2)) #Q-shear
         #FT t1, no zero-fill here
         specq = np.fft.fftshift(np.fft.fft(spec1, np1, axis=0), axes=0)
-        specq = np.roll(specq,6,axis = 0) # kept from the original ("kill"); purpose not verified
+        # Disabled 2026-12: the original shifted F1 by a fixed 6 points here ("kill"), with no
+        # stated reason, and fiso does not account for it. To be checked against a 17O example
+        # and the SIMPSON simulation before deciding whether it belongs.
+        # specq = np.roll(specq,6,axis = 0)
         specq2 = np.pad(specq, [(p,p), (0,0)], mode='constant',constant_values=0) #0-filled
         l = (zf1/np1)
         spec = np.fft.ifft(specq2, axis=0) #IFT for reverse-Q-shear
