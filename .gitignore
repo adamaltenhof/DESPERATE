@@ -2,3 +2,7 @@ __pycache__/
 *.py[cod]
 .DS_Store
 .ipynb_checkpoints/
+.ruff_cache/
+.venv/
+.pytest_cache/
+dist/

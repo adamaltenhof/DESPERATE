@@ -1,0 +1,33 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: ${{ matrix.os }}, Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Run the tests
+        run: uv run --python ${{ matrix.python }} pytest -q
+
+  oldest:
+    name: oldest supported versions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Run the tests with the minimum versions in pyproject.toml
+        run: >
+          uv run --no-project --python 3.10
+          --with numpy==1.24.0 --with scipy==1.10.0 --with matplotlib==3.6.0 --with PyWavelets==1.4.0
+          --with pytest --with-editable .
+          pytest -q -p no:cacheprovider
