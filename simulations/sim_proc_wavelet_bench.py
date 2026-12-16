@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import sys
-sys.path.insert(0,'/Users/SRG/Documents/Adam/Python/SSNMR/functions')
+import os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'functions'))
 import numpy as np
 import functions as proc
 import simpson as simproc
@@ -17,7 +18,8 @@ zf = 2**18 #optional larger 0-fill
 ##Get reference with no noise
 R2 = 0.08 #fake R2 global, unitless
 name = 'Sn_CPMG_id_300.fid'
-fidref,SW = simproc.read(name, lb=R2, plot='no') #no noise ref for SSIM
+fidref,SW = simproc.read(name, plot='no') #no noise ref for SSIM
+fidref = simproc.scale_decay(fidref, SW, lb=R2)
 #sys.exit()
 specref = proc.phase(proc.fft(fidref,zf),ph)
 
@@ -39,7 +41,8 @@ SSIMoutlow = np.zeros(kk)
 specrecon = np.zeros((len(specref),kk),dtype='complex64')
 specin = np.zeros((len(specref),kk),dtype='complex64')
 for i in range(kk):
-    fidn,SW = simproc.read(name, lb=R2, plot='no') #noisey FID
+    fidn,SW = simproc.read(name, plot='no') #noisey FID
+    fidn = simproc.scale_decay(fidn, SW, lb=R2)
     fid = simproc.noise(fidn,noisey[i])
     spec = proc.phase(proc.fft(fid,zf),ph)
     specin[:,i] = spec

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import sys
-sys.path.insert(0,'/Users/SRG/Documents/Adam/Python/SSNMR/functions')
+import os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'functions'))
 import numpy as np
 import functions as proc
 import simpson as simproc
@@ -20,7 +21,8 @@ dwt1 = 100e-6
 swF1 = 1/dwt1
 
 ##1. Obtain noise-free spectrum
-fid,SW = simproc.read('MQMAS_echo_sync.fid', lb=0, plot='no') #This normalizes FID
+fid,SW = simproc.read('MQMAS_echo_sync.fid', plot='no') #This normalizes FID
+fid = simproc.scale_decay(fid, SW, lb=0)
 #fid = simproc.noise(fid, 0.1) #Adds noise as a % of max intensity
 data = np.reshape(fid,(np1,np2))
 
@@ -74,7 +76,8 @@ snrF2out = np.zeros(m); snrF1out = np.zeros(m)
 specrecon = np.zeros((zf1,zf2,m),dtype='complex')
 specin = np.zeros((zf1,zf2,m),dtype='complex')
 for j in range(m):
-    fid,SW = simproc.read('MQMAS_echo_sync.fid', lb=0, plot='no') #This normalizes FID
+    fid,SW = simproc.read('MQMAS_echo_sync.fid', plot='no') #This normalizes FID
+    fid = simproc.scale_decay(fid, SW, lb=0)
     fid = simproc.noise(fid, noisey[j]) #Adds noise as a % of max intensity
     data = np.reshape(fid,(np1,np2))
     

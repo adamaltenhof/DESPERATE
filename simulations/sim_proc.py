@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import sys
-sys.path.insert(0,'/Users/SRG/Documents/Adam/Python/SSNMR/functions')
+import os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'functions'))
 import numpy as np
 import functions as proc
 import urQRd1 as proc2
@@ -11,7 +12,8 @@ start_time = time.time()
 
 
 T2 = 0.03 #fake T2 global, unitless
-fid,SW = simproc.read('Sn_CPMG_id.fid', lb=T2, plot='yes')
+fid,SW = simproc.read('Sn_CPMG_id.fid', plot='yes')
+fid = simproc.scale_decay(fid, SW, lb=T2)
 
 ph = [558.67, 92160.09, 0, 0]
 
@@ -24,7 +26,10 @@ fidref = proc.gauss( fid , lb = gb )
 #specref = proc.phase(proc.fft(fidref),ph)[0,:]
 
 
-fid,SW = simproc.read('Sn_CPMG_id.fid', lb=T2, plot='no') #dup for coadd
+fid,SW = simproc.read('Sn_CPMG_id.fid', plot='no') #dup for coadd
+
+
+fid = simproc.scale_decay(fid, SW, lb=T2)
 fid = simproc.noise(fid,0.2)
 fid, spec = simproc.coadd(fid, 512, 50)                     #dup for coadd
 

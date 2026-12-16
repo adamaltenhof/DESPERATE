@@ -59,6 +59,20 @@ def read(name, plot='no'):
     
     return fid, SW
 
+def scale_decay(fid, SW, lb=0):
+    """Normalise a FID to its maximum and multiply it by exp(-t/lb).
+
+    This is what the old read(name, lb, plot) did after loading. lb is a decay
+    time constant in seconds (not a line broadening in Hz); 0 means no decay.
+    """
+    td = len(fid)
+    DW = 1/SW
+    time = np.linspace(0, DW*float(td), num=td)
+    fid = fid/np.max(fid)
+    if lb != 0:
+        fid = np.multiply(fid, np.exp(-time/lb))
+    return fid
+
 def freqaxis(spec,SW,off = 0):
     """Frequency Axis in kHz"""
     freq = np.linspace(-SW/2e3+off, SW/2e3+off, len(spec))
