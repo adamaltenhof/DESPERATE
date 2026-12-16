@@ -206,29 +206,24 @@ def freq_axis_f2(spec,unit='kHz'):
     "Generate the referenced frequency axis (in kHz or ppm) as an array"
     
     zfi = spec.size
-    g=open("acqus", mode='r')
-    lines=g.readlines()
+    with open("acqus", mode='r') as g:
+        lines = g.readlines()
     for i in range(len(lines)):
-        if lines[i].split()[0] == '##$SW_h=': #SW actual index
+        if lines[i].startswith('##$SW_h='): #SW actual index
             SW = float(lines[i].split()[1])
-            
-    cwd = os.getcwd()
-    path = cwd + "\\pdata\\1"
-    os.chdir(path)
-    h=open("procs", mode='r')
-    lines=h.readlines()
+
+    with open(os.path.join("pdata", "1", "procs"), mode='r') as h:
+        lines = h.readlines()
     for i in range(len(lines)):
-        if lines[i].split()[0] == '##$OFFSET=': #Offset actual index
+        if lines[i].startswith('##$OFFSET='): #Offset actual index
             OFFSET = float(lines[i].split()[1])
-        
-        if lines[i].split()[0] == '##$SF=': #
+        if lines[i].startswith('##$SF='):
             SF = float(lines[i].split()[1])
 
     off = ((OFFSET*SF)-SW/2)*1e-3
     freq = np.linspace(-SW/2e3+off, SW/2e3+off, num=zfi)
     if unit == 'ppm':
         freq = (freq*1e3)/SF
-    os.chdir(cwd)
     return freq
 
 
@@ -237,24 +232,19 @@ def freq_axis_f1(spec,unit='kHz'):
     """
     
     zfi = spec.size
-    cwd = os.getcwd()
-    
-    g=open("acqus", mode='r')
-    lines=g.readlines()
+    with open("acqus", mode='r') as g:
+        lines = g.readlines()
     for i in range(len(lines)):
         if lines[i] == '##$IN= (0..63)\n': #Assumes in0 for DW1
             DW1 = float(lines[i+1].split()[0])
     SW1 = 1/DW1 #Hz
-            
-    path = cwd + "\\pdata\\1"
-    os.chdir(path)
-    h=open("proc2s", mode='r') ##Pulling from proc2
-    lines=h.readlines()
+
+    with open(os.path.join("pdata", "1", "proc2s"), mode='r') as h: ##Pulling from proc2
+        lines = h.readlines()
     for i in range(len(lines)):
-        if lines[i].split()[0] == '##$OFFSET=': #Offset actual index
+        if lines[i].startswith('##$OFFSET='): #Offset actual index
             OFFSET = float(lines[i].split()[1])
-        
-        if lines[i].split()[0] == '##$SF=': #SW actual index
+        if lines[i].startswith('##$SF='): #SW actual index
             SF = float(lines[i].split()[1])
     
     off = ((OFFSET*SF)-SW1/2)*1e-3  #ref off in Hz
@@ -267,5 +257,4 @@ def freq_axis_f1(spec,unit='kHz'):
     # freq = np.linspace(-SW/2e3+off, SW/2e3+off, num=zfi)
     if unit == 'ppm':
         freq = (freq*1e3)/SF
-    os.chdir(cwd)
     return freq
