@@ -36,7 +36,7 @@ a = w[0] + int(np.argmax(np.real(specref[w[0]:w[1]])))
 w = simproc.nearest(freq, -147.3), simproc.nearest(freq, -145.3)
 b = w[0] + int(np.argmax(np.real(specref[w[0]:w[1]])))
 
-j = int(len(specref)/2)
+j = int(len(specref)/2)  # SSIM_*_low: the low-frequency half (freq ascends)
 
 snrpin = np.zeros(kk)
 snrpout = np.zeros(kk)
@@ -55,12 +55,12 @@ for i in range(kk):
     
     snrpin[i] = simproc.snrp(spec,a,b) 
     SSIMin[i] = simproc.ssim(specref,spec) 
-    SSIMinlow[i] = simproc.ssim(specref[j:],spec[j:])
+    SSIMinlow[i] = simproc.ssim(specref[:j],spec[:j])
 
     specrecon[:,i], coeffin, coeffs = wave.wavelet_denoise(3, np.real(spec), 0, wave = 'bior2.2', threshold = 'mod', alpha = 0)
 
     SSIMout[i] = simproc.ssim(specref,specrecon[:,i])
-    SSIMoutlow[i] = simproc.ssim(specref[j:],specrecon[j:,i])
+    SSIMoutlow[i] = simproc.ssim(specref[:j],specrecon[:j,i])
     snrpout[i] = simproc.snrp(specrecon[:,i],a,b)
     
     print(i)
