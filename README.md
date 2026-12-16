@@ -40,7 +40,7 @@ This software was supported (in part) by the National Science Foundation Chemica
 ## License
 MIT, see LICENCE.txt.
 
-`rmea1d` and `rmea2d` in functions.py are adapted from the RMEA package (Simple MATLAB and
+`rmea1d` and `rmea2d` in src/desperate/relaxation.py are adapted from the RMEA package (Simple MATLAB and
 Python Scripts for Multi-Exponential Analysis), © 2024 Technical University of Denmark,
 by Armin Afrough, Rasoul Mokhtari and Karen L. Feilberg, and are distributed under the
 3-Clause BSD License in LICENSES/RMEA-BSD-3-Clause.txt. If you use them, please also cite:
