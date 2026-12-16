@@ -9,7 +9,6 @@ from scipy.optimize import curve_fit
 import scipy.signal as sig
 from scipy.signal import find_peaks
 from scipy.optimize import nnls
-# import pybaselines as bl
 from scipy.optimize import brentq
 from scipy.sparse.linalg import svds # SciPy Version 1.11.
 
@@ -376,7 +375,7 @@ def fmc(fid,SW):
     """Calculates a FT and magnitude calculation of the FID"""
     
     zfi = autozero(fid)
-    spec = np.fft.fftshift(np.fft.fft(fid,n=zfi)).abs()
+    spec = np.abs(np.fft.fftshift(np.fft.fft(fid,n=zfi)))
     return spec
 
 def peakp(f, spec):
@@ -467,7 +466,7 @@ def phase(spec, phases, ax=0):
         a = np.transpose(np.arange(-m/2, m/2, 1))/m
         b = (np.transpose(np.arange((-m/2-off),(m/2-off),1)**2)) / ((m**2)/2)
         phase = ph0 + a*ph1 + b*ph2
-        spec= np.multiply( spec, np.exp((phase*(3.14159j/180))))
+        spec= np.multiply( spec, np.exp((phase*(np.pi*1j/180))))
     else:
         if ax == 1:
             spec = np.transpose(spec)
@@ -804,11 +803,15 @@ def coaddgen(fid,pw=11,dring=3,dwindow=6,loop=22,lrot = 15,MAS='no', al='no'):
 
 def mqproc(fid, SH = -7/9, q = 0, zf1=0, zf2=0, lb1=0, lb2=0):
     """Process whole-echo MQMAS data with shearing.
-    
+
+    Reads SW_h and the t1 increment IN from acqus in the current folder.
+    Returns the sheared spectrum, F1 x F2, with zero frequency in the middle of
+    both axes. The input array is not modified.
+
     Parameters
     ----------
     fid : ndarray
-        complex FID matrix
+        complex FID matrix, t1 x t2
     SH : float
         Shearing constant; default = -7/9 for I = 3/2
     q : int
@@ -820,75 +823,61 @@ def mqproc(fid, SH = -7/9, q = 0, zf1=0, zf2=0, lb1=0, lb2=0):
     lb1 : int
         Gaussian broaden t1 without mean (shift) 0
     lb2 : int
-        Gaussian broaden t2
+        Gaussian broaden t2, centred on the echo top
     """
+    fid = np.array(fid, dtype=complex)
     np1 = fid.shape[0]; np2 = fid.shape[1]
     if zf2 == 0:
         zf2 = autozero(fid[0,:])
     if zf1 == 0:
         zf1 = autozero(fid[:,0])
-    for i in range(np2):
-        fid[:,i] = gauss(fid[:,i],lb1,c=0)
-    
+    fid = fid * gauss(np.ones(np1), lb1, c=0)[:, None]  # t1 broadening, same window for every column
+
     #FT t2
-    spec1 = (np.fft.fftshift(np.fft.fft(fid,zf2,axis=1),axes=1))
-    
+    spec1 = np.fft.fftshift(np.fft.fft(fid, zf2, axis=1), axes=1)
+
     #Shearing t1-F2 matrix
-    g=open("acqus", mode='r')
-    lines=g.readlines()
+    with open("acqus", mode='r') as g:
+        lines = g.readlines()
     for i in range(len(lines)):
-        if lines[i].split()[0] == '##$SW_h=': #SW actual index
+        if lines[i].startswith('##$SW_h='): #SW actual index
             SW2 = float(lines[i].split()[1])
         if lines[i] == '##$IN= (0..63)\n': #Assumes in0 for DW1
             DW1 = float(lines[i+1].split()[0])
-    
+
     freq2 = np.linspace(-SW2/2,SW2/2,zf2) #F2 freq. (Hz)
-    t1 = np.linspace(0,np1*DW1,np1)             #t1 time vector (s)
-    
+    t1 = np.arange(np1)*DW1                 #t1 time vector (s); linspace here stretched it by np1/(np1-1)
+
+    def broaden_f2(spec, row):
+        # Gaussian on the t2 echo, centred on its top in the given row. No net shift,
+        # so no (-1)^k sign flip (the old fft(fftshift(ifft(...))) added ph1 = 180*zf2).
+        echo = np.fft.fftshift(np.fft.ifft(spec, axis=1), axes=1)
+        c2 = np.argmax(np.abs(echo[row])) / zf2
+        echo = echo * gauss(np.ones(zf2), lb2, c2)
+        return np.fft.fft(np.fft.ifftshift(echo, axes=1), zf2, axis=1)
+
     if q != 0:
         p = int((zf1-np1)/2)
-        spec = np.zeros((zf1,zf2),dtype='complex')
-        spec1 = np.multiply(spec1, np.exp(1j*q*2*np.pi*np.outer(t1,freq2)) ) #Q-shear
-        #FT t1
-        specq = np.zeros((np1,zf2),dtype='complex') ##rename spec
-        for i in range(zf2):
-            specq[:,i] = fft(spec1[:,i],np1) #dont ZF the FT here
-        
-        specq = np.roll(specq,6,axis = 0) #kill
-        
+        if np1 + 2*p != zf1:
+            raise ValueError(f"Q-shearing needs zf1 - np1 to be even, got zf1={zf1}, np1={np1}")
+        spec1 = spec1 * np.exp(1j*q*2*np.pi*np.outer(t1,freq2)) #Q-shear
+        #FT t1, no zero-fill here
+        specq = np.fft.fftshift(np.fft.fft(spec1, np1, axis=0), axes=0)
+        specq = np.roll(specq,6,axis = 0) # kept from the original ("kill"); purpose not verified
         specq2 = np.pad(specq, [(p,p), (0,0)], mode='constant',constant_values=0) #0-filled
-        
         l = (zf1/np1)
-        for i in range(zf2): #IFT for reverse-Q-shear
-            spec[:,i] = np.fft.ifft(specq2[:,i]) #dont ZF the FT here
-
-        t1s = np.arange(0,zf1*(DW1/l),(DW1/l)) #faster t1 from 0-fill
-        spec = np.multiply(spec, np.exp(-1j*q*2*np.pi*np.outer(t1s,freq2)) ) #reverse-Q-shear
-        spec = np.multiply(spec, np.exp(1j*SH*2*np.pi*np.outer(t1s,freq2)) ) #isotropic shear
-        
-        for i in range(zf2): #FT t1 post shear
-            spec[:,i] = np.fft.fft(spec[:,i]) ##rename spec #dont ZF the FT here
-        
-        z = np.unravel_index(spec.argmax(), spec.shape)
-        c2 = np.argmax(np.abs(np.fft.fftshift((np.fft.ifft(spec[z[0],:]))))) / zf2
-        for i in range(zf1):
-            spec[i,:] = np.fft.fftshift( (np.fft.ifft(spec[i,:])) )
-            spec[i,:] = (np.fft.fft( gauss(spec[i,:],lb2,c2)))
-
+        spec = np.fft.ifft(specq2, axis=0) #IFT for reverse-Q-shear
+        t1s = np.arange(zf1)*(DW1/l) #faster t1 from 0-fill
+        spec = spec * np.exp(-1j*q*2*np.pi*np.outer(t1s,freq2)) #reverse-Q-shear
+        spec = spec * np.exp(1j*SH*2*np.pi*np.outer(t1s,freq2)) #isotropic shear
+        spec = np.fft.fft(spec, axis=0) #FT t1 post shear
+        z = np.unravel_index(np.argmax(np.abs(spec)), spec.shape)
+        spec = broaden_f2(spec, z[0])
     else:
-        spec1 = np.multiply(spec1, np.exp(1j*SH*2*np.pi*np.outer(t1,freq2)) ) #normal shear
-        
-        #iFT t2, centered GB, FT t2 again
-        dum = np.fft.fftshift((np.fft.ifft(spec1[0,:])))
-        c2 = np.argmax(dum) / zf2
-        for i in range(np1):
-            spec1[i,:] = np.fft.fftshift( (np.fft.ifft(spec1[i,:])) )
-            spec1[i,:] = (np.fft.fft( gauss(spec1[i,:],lb2,c2) ,zf2))
-    
+        spec1 = spec1 * np.exp(1j*SH*2*np.pi*np.outer(t1,freq2)) #normal shear
+        spec1 = broaden_f2(spec1, 0)
         #FT t1
-        spec = np.zeros((zf1,zf2),dtype='complex')
-        for i in range(zf2):
-            spec[:,i] = fft(spec1[:,i],zf1)
+        spec = np.fft.fftshift(np.fft.fft(spec1, zf1, axis=0), axes=0)
     return spec
 
 def fiso(spec,SH = 7/9,q=3,unit='kHz',s=1):
@@ -909,10 +898,8 @@ def fiso(spec,SH = 7/9,q=3,unit='kHz',s=1):
             DW1 = float(lines[i+1].split()[0])
     SW1 = 1/DW1 #Hz
             
-    path = cwd + "\\pdata\\1"
-    os.chdir(path)
-    h=open("proc2s", mode='r') ##Pulling from proc2
-    lines=h.readlines()
+    with open(os.path.join(cwd, "pdata", "1", "proc2s"), mode='r') as h: ##Pulling from proc2
+        lines=h.readlines()
     for i in range(len(lines)):
         if lines[i].split()[0] == '##$OFFSET=': #Offset actual index
             OFFSET = float(lines[i].split()[1])
@@ -929,7 +916,6 @@ def fiso(spec,SH = 7/9,q=3,unit='kHz',s=1):
     
     if unit == 'ppm':
         fiso = (freq1)/((SF)*(q-SH)) + (off/SF) #F1iso in ppm
-    os.chdir(cwd)
     return fiso
 
 def T2fit(tops,tau):
@@ -1260,78 +1246,91 @@ def corr_mls(data, n, ref):
     return out
 
 
-def region_spec(data, thresh=1):
+def region_spec(data, thresh=1, buffer=0.02):
     """
-    Find regions in a spectrum that contain signal via a 2nd derivative.
-    Gives an 8 percent buffer to to the found peak widths.
+    Find the points of a spectrum that contain signal, via its 2nd derivative.
+
+    For clean or denoised spectra only: on noisy data the 2nd derivative marks
+    nearly every point as signal. For noisy spectra use
+    wavelet_denoise.region_spec instead.
+
+    thresh : prominence threshold, in percent of the largest 2nd-derivative peak.
+    buffer : margin added on both sides of every signal region, as a fraction
+        of the spectrum length (default 0.02 = 2 %), clipped to the spectrum.
+
+    Returns a sorted list of indices, ready for baseline_poly(signal=...).
     """
-    
+    data = np.asarray(data)
+    n = len(data)
     diff = np.diff(np.diff(data))
-    # plt.plot(diff)
-    # 1/0
     l0 = find_peaks(diff, prominence=max(diff)*(thresh*1e-2))[0]
-    
-    l=[]
-    for i in range(int(len(l0)/2)):
-        l+= list(range( int(l0[2*i]*0.92), int(l0[2*i+1]*1.08)) ) 
-    return l
 
-# def poly()
+    pad = int(round(buffer*n))
+    l = set()
+    for i in range(len(l0)//2):
+        l.update(range(max(l0[2*i] - pad, 0), min(l0[2*i+1] + pad, n)))
+    return sorted(l)
 
-# def bl_poly(data, order, g, plot='no'):
-#     """
-#     Perform polynomial baseline correction.
-#     data: real phased, positive-peak NMR data
-#     order: int
-#     region: binary list of regions where there are signals
-#     """
-            
-#     # np.where((l==0)|(l==1), l^1, l)
-#     # l = np.ones((len(data),))
-#     # l[l0] = 0
-    
-#     base = bl.polynomial.poly(data, None, order, weights = g)[0]
-    
-#     if plot == 'yes':
-#         plt.plot(data)
-#         plt.plot(np.array(g)*max(base))
-#         plt.plot(base)
-#     # 1/0
-    
-#     return data - base
+def baseline_poly(data, order=3, signal=None, x=None, plot='no'):
+    """Polynomial baseline correction, without any baseline package.
 
+    Fits a polynomial to the baseline points only and subtracts it.
 
-# def fit_poly(data, order, g, plot='no'):
-#     """
-#     Perform polynomial baseline correction.
-#     data: real phased, positive-peak NMR data
-#     order: int
-#     region: binary list of regions where there are signals
-#     """
-    
-#     base = bl.polynomial.poly(data, None, order, weights = g)[0]
-    
-#     if plot =='yes':
-#         plt.plot(data)
-#         plt.plot(np.array(g)*max(base))
-#         plt.plot(base)
-    
-#     return base
+    Parameters
+    ----------
+    data : 1D array
+        Phased spectrum, real or complex (real and imaginary parts are fitted
+        together).
+    order : int
+        Polynomial order.
+    signal : array, optional
+        Points that contain signal, left out of the fit. Either a list of
+        indices (as from region_spec here, for clean or denoised spectra) or
+        a 0/1 or boolean array as long as data, 1 = signal (as from
+        wavelet_denoise.region_spec, which also works on noisy spectra).
+        None fits every point.
+    x : 1D array, optional
+        Axis values (ppm, Hz). Default: point index. The fit rescales x
+        internally, so high orders stay well conditioned.
+    plot : str
+        'yes' plots the data, the baseline and the points used for the fit.
 
-def fit_poly(x, data, order, g, plot='no'):
+    Returns
+    -------
+    corrected : data - baseline
+    baseline : the fitted polynomial evaluated at every point
     """
-    Perform polynomial baseline correction.
-    """
-    
-    # base = bl.polynomial.poly(data, None, order, weights = g)[0]
-    p = np.polyfit(x, data, deg=order, rcond=None, full=False, w=g, cov=False)
-    
-    if plot =='yes':
-        plt.plot(data)
-        plt.plot(np.array(g)*max(p))
-        plt.plot(p)
-    
-    return p
+    data = np.asarray(data)
+    if data.ndim != 1:
+        raise ValueError(f"baseline_poly needs 1D data, got shape {data.shape}")
+    n = data.size
+    x = np.arange(n, dtype=float) if x is None else np.asarray(x, dtype=float)
+    if x.shape != (n,):
+        raise ValueError(f"x needs {n} values, got {x.shape}")
+
+    use = np.ones(n, dtype=bool)  # True = baseline point, used in the fit
+    if signal is not None:
+        s = np.asarray(signal)
+        if s.shape == (n,) and (s.dtype == bool or np.isin(s, (0, 1)).all()):
+            use = ~s.astype(bool)
+        else:
+            idx = s.astype(int).ravel()
+            if idx.size and (idx.min() < -n or idx.max() >= n):
+                raise ValueError(f"signal indices must lie in 0..{n - 1}")
+            use[idx] = False
+    if use.sum() <= order:
+        raise ValueError(f"only {use.sum()} baseline points left for a polynomial of order {order}")
+
+    base = np.polynomial.Polynomial.fit(x[use], data[use], order)(x)
+    corrected = data - base
+
+    if plot == 'yes':
+        plt.plot(x, np.real(data), 'k', label='data')
+        plt.plot(x, np.real(base), 'r', label='baseline')
+        plt.plot(x[use], np.real(data[use]), 'c.', ms=2, label='fitted points')
+        plt.legend()
+
+    return corrected, base
 
 def tsepsyche(data, dic):
     """2D -> 1D TSE-PSYCHE Processing."""
