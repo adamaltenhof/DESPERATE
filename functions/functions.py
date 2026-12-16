@@ -9,7 +9,6 @@ from scipy.optimize import curve_fit
 import scipy.signal as sig
 from scipy.signal import find_peaks
 from scipy.optimize import nnls
-# import pybaselines as bl
 from scipy.optimize import brentq
 from scipy.sparse.linalg import svds # SciPy Version 1.11.
 
@@ -1260,78 +1259,91 @@ def corr_mls(data, n, ref):
     return out
 
 
-def region_spec(data, thresh=1):
+def region_spec(data, thresh=1, buffer=0.02):
     """
-    Find regions in a spectrum that contain signal via a 2nd derivative.
-    Gives an 8 percent buffer to to the found peak widths.
+    Find the points of a spectrum that contain signal, via its 2nd derivative.
+
+    For clean or denoised spectra only: on noisy data the 2nd derivative marks
+    nearly every point as signal. For noisy spectra use
+    wavelet_denoise.region_spec instead.
+
+    thresh : prominence threshold, in percent of the largest 2nd-derivative peak.
+    buffer : margin added on both sides of every signal region, as a fraction
+        of the spectrum length (default 0.02 = 2 %), clipped to the spectrum.
+
+    Returns a sorted list of indices, ready for baseline_poly(signal=...).
     """
-    
+    data = np.asarray(data)
+    n = len(data)
     diff = np.diff(np.diff(data))
-    # plt.plot(diff)
-    # 1/0
     l0 = find_peaks(diff, prominence=max(diff)*(thresh*1e-2))[0]
-    
-    l=[]
-    for i in range(int(len(l0)/2)):
-        l+= list(range( int(l0[2*i]*0.92), int(l0[2*i+1]*1.08)) ) 
-    return l
 
-# def poly()
+    pad = int(round(buffer*n))
+    l = set()
+    for i in range(len(l0)//2):
+        l.update(range(max(l0[2*i] - pad, 0), min(l0[2*i+1] + pad, n)))
+    return sorted(l)
 
-# def bl_poly(data, order, g, plot='no'):
-#     """
-#     Perform polynomial baseline correction.
-#     data: real phased, positive-peak NMR data
-#     order: int
-#     region: binary list of regions where there are signals
-#     """
-            
-#     # np.where((l==0)|(l==1), l^1, l)
-#     # l = np.ones((len(data),))
-#     # l[l0] = 0
-    
-#     base = bl.polynomial.poly(data, None, order, weights = g)[0]
-    
-#     if plot == 'yes':
-#         plt.plot(data)
-#         plt.plot(np.array(g)*max(base))
-#         plt.plot(base)
-#     # 1/0
-    
-#     return data - base
+def baseline_poly(data, order=3, signal=None, x=None, plot='no'):
+    """Polynomial baseline correction, without any baseline package.
 
+    Fits a polynomial to the baseline points only and subtracts it.
 
-# def fit_poly(data, order, g, plot='no'):
-#     """
-#     Perform polynomial baseline correction.
-#     data: real phased, positive-peak NMR data
-#     order: int
-#     region: binary list of regions where there are signals
-#     """
-    
-#     base = bl.polynomial.poly(data, None, order, weights = g)[0]
-    
-#     if plot =='yes':
-#         plt.plot(data)
-#         plt.plot(np.array(g)*max(base))
-#         plt.plot(base)
-    
-#     return base
+    Parameters
+    ----------
+    data : 1D array
+        Phased spectrum, real or complex (real and imaginary parts are fitted
+        together).
+    order : int
+        Polynomial order.
+    signal : array, optional
+        Points that contain signal, left out of the fit. Either a list of
+        indices (as from region_spec here, for clean or denoised spectra) or
+        a 0/1 or boolean array as long as data, 1 = signal (as from
+        wavelet_denoise.region_spec, which also works on noisy spectra).
+        None fits every point.
+    x : 1D array, optional
+        Axis values (ppm, Hz). Default: point index. The fit rescales x
+        internally, so high orders stay well conditioned.
+    plot : str
+        'yes' plots the data, the baseline and the points used for the fit.
 
-def fit_poly(x, data, order, g, plot='no'):
+    Returns
+    -------
+    corrected : data - baseline
+    baseline : the fitted polynomial evaluated at every point
     """
-    Perform polynomial baseline correction.
-    """
-    
-    # base = bl.polynomial.poly(data, None, order, weights = g)[0]
-    p = np.polyfit(x, data, deg=order, rcond=None, full=False, w=g, cov=False)
-    
-    if plot =='yes':
-        plt.plot(data)
-        plt.plot(np.array(g)*max(p))
-        plt.plot(p)
-    
-    return p
+    data = np.asarray(data)
+    if data.ndim != 1:
+        raise ValueError(f"baseline_poly needs 1D data, got shape {data.shape}")
+    n = data.size
+    x = np.arange(n, dtype=float) if x is None else np.asarray(x, dtype=float)
+    if x.shape != (n,):
+        raise ValueError(f"x needs {n} values, got {x.shape}")
+
+    use = np.ones(n, dtype=bool)  # True = baseline point, used in the fit
+    if signal is not None:
+        s = np.asarray(signal)
+        if s.shape == (n,) and (s.dtype == bool or np.isin(s, (0, 1)).all()):
+            use = ~s.astype(bool)
+        else:
+            idx = s.astype(int).ravel()
+            if idx.size and (idx.min() < -n or idx.max() >= n):
+                raise ValueError(f"signal indices must lie in 0..{n - 1}")
+            use[idx] = False
+    if use.sum() <= order:
+        raise ValueError(f"only {use.sum()} baseline points left for a polynomial of order {order}")
+
+    base = np.polynomial.Polynomial.fit(x[use], data[use], order)(x)
+    corrected = data - base
+
+    if plot == 'yes':
+        plt.plot(x, np.real(data), 'k', label='data')
+        plt.plot(x, np.real(base), 'r', label='baseline')
+        plt.plot(x[use], np.real(data[use]), 'c.', ms=2, label='fitted points')
+        plt.legend()
+
+    return corrected, base
 
 def tsepsyche(data, dic):
     """2D -> 1D TSE-PSYCHE Processing."""
