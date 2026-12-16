@@ -11,7 +11,6 @@ from scipy.signal import find_peaks
 from scipy.optimize import nnls
 # import pybaselines as bl
 from scipy.optimize import brentq
-import scipy.sparse as sp # SciPy Version 1.11.2
 from scipy.sparse.linalg import svds # SciPy Version 1.11.
 
 
@@ -1461,6 +1460,7 @@ def pore_sph(T2, n=0, BT=0.99, rho=200*1e-9, D=2.2*1e-9):
 # and Karen L. Feilberg. Distributed under the 3-Clause BSD License: see
 # LICENSES/RMEA-BSD-3-Clause.txt. Cite as: A. Afrough, R. Mokhtari, K. L. Feilberg, Magn.
 # Reson. Chem. 2024, doi:10.1002/mrc.5453.
+# Modified: solved with scipy.optimize.nnls instead of cvxpy, and m's shape is checked.
 def rmea2d(t1,t2,m,tau1,tau2,s1,s2,lambda_value):
     '''RMEA2D Performs 2D regularized multi-exponential analysis on 
     experimental data. 
@@ -1469,8 +1469,12 @@ def rmea2d(t1,t2,m,tau1,tau2,s1,s2,lambda_value):
     parameter lambda_value. The computed data at discrete time points are 
     returned in mc.
     Developer: Armin Afrough
-    Needs cvxpy (pip install cvxpy).'''
-    import cvxpy as cp  # optional: only rmea2d needs it
+
+    m must have shape (len(t2), len(t1)). Solved as non-negative least squares
+    (scipy.optimize.nnls), as RMEA's MATLAB rmea2d.m does with lsqnonneg.'''
+    m = np.asarray(m)
+    if m.shape != (len(t2), len(t1)):
+        raise ValueError(f"m needs shape (len(t2), len(t1)) = ({len(t2)}, {len(t1)}), got {m.shape}")
     K1 = np.exp(-np.outer(t1, 1.0 / tau1)) # kernel of the 1st dimension
     K2 = np.exp(-np.outer(t2, 1.0 / tau2)) # kernel of the 2nd dimension
     U1, SS1, V1T = svds(K1,k=s1); S1 = np.diag(SS1); V1 = V1T.T; # singular value decomposition, 1st dimension
@@ -1481,18 +1485,10 @@ def rmea2d(t1,t2,m,tau1,tau2,s1,s2,lambda_value):
     A=S@V.T # forward mapping matrix
     b=U.T@m.T.flatten() # compressing the rhs vector
     
-    # Setting the Sparse Problem
-    sA = sp.csr_matrix(A)     
-    sE = lambda_value * sp.eye(A.shape[1])
-    sC = sp.vstack([sA, sE])
-    sP=np.hstack((b, np.zeros(A.shape[1])))        
-    
-    # Define the Optimization Problem and Solving it
-    xc = cp.Variable(A.shape[1], nonneg=True)
-    objective = cp.Minimize(cp.norm(sC @ xc- sP, 2))
-    problem = cp.Problem(objective)
-    problem.solve(verbose=False, solver=cp.CLARABEL)
-    x=xc.value
+    # Regularised problem [A; lambda*I] x = [b; 0], x >= 0
+    C = np.vstack((A, lambda_value * np.eye(A.shape[1])))
+    p = np.hstack((b, np.zeros(A.shape[1])))
+    x = nnls(C, p, maxiter=50*C.shape[1])[0]
     f= np.reshape(x,[tau1.shape[0], tau2.shape[0]]).T
     mc=V.T@x; mc=S@mc; mc=U@mc;
     mc = np.reshape(mc,[m.shape[1], m.shape[0]]).T;
