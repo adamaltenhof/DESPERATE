@@ -99,8 +99,8 @@ def fiso(spec,SH = 7/9,q=3,unit='kHz',s=1):
     zfi = spec.size
     cwd = os.getcwd()
     
-    g=open("acqus", mode='r')
-    lines=g.readlines()
+    with open("acqus", mode='r') as g:
+        lines=g.readlines()
     for i in range(len(lines)):
         if lines[i] == '##$IN= (0..63)\n': #Assumes in0 for DW1
             DW1 = float(lines[i+1].split()[0])

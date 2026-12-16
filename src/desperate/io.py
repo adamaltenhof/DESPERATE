@@ -32,8 +32,8 @@ def read_acqus(name="acqus"):
 def load_fid(name,plot='no'):
     """loads Topspin FID with optional plotting"""
     
-    g=open("acqus", mode='r')
-    lines=g.readlines()
+    with open("acqus", mode='r') as g:
+        lines=g.readlines()
     for i in range(len(lines)):
         if lines[i].split()[0] == '##$SW_h=': #SW actual index
             SW = float(lines[i].split()[1])
@@ -41,8 +41,8 @@ def load_fid(name,plot='no'):
             dt = int(lines[i].split()[1])
     DW = 1/SW
     
-    f=open(name, mode='rb')
-    fid = np.frombuffer(f.read(), dtype = [np.dtype(np.int32), np.dtype(np.float32), np.dtype(np.float64)][dt]) #float or int #Need to look for byt
+    with open(name, mode='rb') as f:
+        fid = np.frombuffer(f.read(), dtype = [np.dtype(np.int32), np.dtype(np.float32), np.dtype(np.float64)][dt]) #float or int #Need to look for byt
     l = int(len(fid))
     fid = fid[0:l:2] + 1j*fid[1:l:2]
     
@@ -62,8 +62,8 @@ def load_fid(name,plot='no'):
 def load_ser(name,plot='no'):
     """loads Topspin 2D SER"""
 
-    g=open("acqus", mode='r')
-    lines=g.readlines()
+    with open("acqus", mode='r') as g:
+        lines=g.readlines()
     for i in range(len(lines)):
         if lines[i].split()[0] == '##$SW_h=': #SW actual index
             SW2 = float(lines[i].split()[1])
@@ -79,14 +79,14 @@ def load_ser(name,plot='no'):
         # if lines[i] == '##$TD_INDIRECT= (0..7)\n': #TD1 index -1
             # td1 = int(lines[i+1].split()[1])
             
-    h=open("acqu2s", mode='r')
-    lines=h.readlines()
+    with open("acqu2s", mode='r') as h:
+        lines=h.readlines()
     for i in range(len(lines)):
         if lines[i].split()[0] == '##$TD=': #TD actual index
             td1 = int(lines[i].split()[1])
             
-    f=open(name, mode='rb')
-    fid = np.frombuffer(f.read(), dtype = [np.dtype(np.int32), np.dtype(np.float32), np.dtype(np.float64)][dt]) #float or int #Need to look for byt
+    with open(name, mode='rb') as f:
+        fid = np.frombuffer(f.read(), dtype = [np.dtype(np.int32), np.dtype(np.float32), np.dtype(np.float64)][dt]) #float or int #Need to look for byt
     fid = fid[0::2] + 1j*fid[1::2]
             
     DW2 = 1/SW2
