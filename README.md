@@ -38,6 +38,13 @@ Please contact adamaltenhof@gmail.com with any quesitons, feedback, or suggestio
 This software was supported (in part) by the National Science Foundation Chemical Measurement and Imaging Program, with partial co-funding from the Solid State and Materials Chemistry Program (NSF-2003854).
 
 ## License
-MIT
+MIT, see LICENCE.txt.
+
+`rmea1d` and `rmea2d` in functions.py are adapted from the RMEA package (Simple MATLAB and
+Python Scripts for Multi-Exponential Analysis), © 2024 Technical University of Denmark,
+by Armin Afrough, Rasoul Mokhtari and Karen L. Feilberg, and are distributed under the
+3-Clause BSD License in LICENSES/RMEA-BSD-3-Clause.txt. If you use them, please also cite:
+A. Afrough, R. Mokhtari, and K. L. Feilberg, 2024. Simple MATLAB and Python Scripts for
+Multi-Exponential Analysis. Magn. Reson. Chem. DOI:10.1002/mrc.5453
 
 [//]: # ()
