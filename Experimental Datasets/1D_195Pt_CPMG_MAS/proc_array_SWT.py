@@ -55,14 +55,10 @@ snrpout[0] = simproc.snrp(specout,k,l)
 specrecon[:,0] = specout
 
 for i in range(m-1):
-    if i == 4:
-        i = 5
     kk = 50 + i
     print(kk)
     os.chdir( os.path.join(path, str(kk)) )
     fid = proc.loadfid('fid',plot='no') 
-    if i == 5:
-        i = 4
     # Coadded as in proc_array_Cadzow.py, so both denoise the same inputs (the paper's Table 5 has
     # one input column). The 2021 proc.coaddg stripped the 2*DECIM-1 filter points and aligned the
     # echoes on their real-part maximum, which is coaddgen on the stripped fid; the later
