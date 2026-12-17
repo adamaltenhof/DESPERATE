@@ -63,7 +63,12 @@ for i in range(m-1):
     fid = proc.loadfid('fid',plot='no') 
     if i == 5:
         i = 4
-    cpmg, fidcoadd = proc.coadd(fid,MAS='yes') #save lb for cadzow
+    # Coadded as in proc_array_Cadzow.py, so both denoise the same inputs (the paper's Table 5 has
+    # one input column). The 2021 proc.coaddg stripped the 2*DECIM-1 filter points and aligned the
+    # echoes on their real-part maximum, which is coaddgen on the stripped fid; the later
+    # coadd(fid, MAS='yes') gives spectra that no longer match the reference phase.
+    decim = int(round(proc.read_acqus()['DECIM']))
+    cpmg, fidcoadd = proc.coaddgen(fid[2*decim-1:], al='yes') #save lb for cadzow
     
     specintemp = proc.phase(proc.fft(proc.gauss(fidcoadd,gb),zf),ph)
     specin[:,i+1] = np.real(specintemp)/np.max(np.real(specintemp))
