@@ -55,12 +55,12 @@ for i in range(zf2):
     spec[:,i] = proc.fft(spec1[:,i])
 
 #Phase
-ph = [342, 184500, 0, 0]  # autophase on row 79 (2026); was [278, 184280, 0, 0] for the mirrored data
+ph = [342, 184500, 0, 0]  # autophase on row 79 (2026); was [278, 184280, 0, 0] for the 2021 reader's frequency-reversed data
 #ph = proc.autophase(spec[410,:],50,phase2='no')
 spec = proc.phase(spec,ph,ax=1)
 
 # SSIM rows: one F1 row through each of the three 87Rb sites (79, 90, 223). Until 2026 they were
-# 433, 422, 290: the same sites' mirror images in the old reader's output (512 - row).
+# 433, 422, 290: the same sites in the 2021 reader's frequency-reversed output (512 - row).
 ##Get SSIM normalization constants
 SSIM1 = simproc.ssim(spec[223,:],spec[223,:])
 SSIM2 = simproc.ssim(spec[90,:],spec[90,:])
@@ -112,7 +112,7 @@ for j in range(m):
         spec2[:,i] = proc.fft(spec1[:,i])
     
     #Phase
-    ph = [342, 184500, 0, 0]  # autophase on row 79 (2026); was [278, 184280, 0, 0] for the mirrored data
+    ph = [342, 184500, 0, 0]  # autophase on row 79 (2026); was [278, 184280, 0, 0] for the 2021 reader's frequency-reversed data
     #ph = proc.autophase(spec[410,:],50,phase2='no')
     spec2 = proc.phase(spec2,ph,ax=1)
     specin[:,:,j] = spec2 
@@ -128,10 +128,10 @@ for j in range(m):
 
     #SNRs
     a = np.unravel_index(spec.argmax(), spec.shape)
-    snrF2in[j] = proc.snr(spec2[a[0],:],1000)
-    snrF1in[j] = proc.snr(spec2[:,a[1]],250)
-    snrF2out[j] = proc.snr(specrecon[a[0],:,j],1000)
-    snrF1out[j] = proc.snr(specrecon[:,a[1],j],250)
+    snrF2in[j] = proc.snr(spec2[a[0],:])  # noise from the 10 % edge; ',1000' meant the first 1000 points until 2026
+    snrF1in[j] = proc.snr(spec2[:,a[1]])  # noise from the 10 % edge; ',250' meant the first 250 points until 2026
+    snrF2out[j] = proc.snr(specrecon[a[0],:,j])  # noise from the 10 % edge; ',1000' meant the first 1000 points until 2026
+    snrF1out[j] = proc.snr(specrecon[:,a[1],j])  # noise from the 10 % edge; ',250' meant the first 250 points until 2026
     
     #Simplify with SNR only
     #snrp1 = simproc.snrp(spec[290,:],2293,2464)
@@ -164,6 +164,8 @@ fiso = freq1/((SF)*(3-SH))+(off/SF)#Fiso in ppm
 
 #Pick just two figures to compare
 aa = 4 #Spectrum index
+# Display orientation (2026): with the correct SIMPSON reader, F1 is flipped and F2 is not. The 2021
+# reader returned imag + i*real, a frequency-reversed spectrum, which needed F2 flipped instead.
 #################FirstFig
 #plt.figure(1) 
 h = np.max(np.real(specin[:,:,aa]))
@@ -177,7 +179,7 @@ main_ax = fig.add_subplot(grid[1:, 1:4])
 yplot = fig.add_subplot(grid[1:, 0], yticklabels=[])
 xplot = fig.add_subplot(grid[0, 1:4], yticklabels=[], sharex=main_ax)
 
-main_ax.contour(freq2/SF,fiso,np.fliplr(np.real(specin[:,:,aa])),lvls,cmap='jet')
+main_ax.contour(freq2/SF,fiso,np.flipud(np.real(specin[:,:,aa])),lvls,cmap='jet')
 main_ax.set_xlabel('F2 Frequency (ppm)')#, fontfamily = 'Arial')
 main_ax.set_ylabel('F1_iso Frequency (ppm)')#, fontfamily = 'Arial')
 main_ax.invert_yaxis()
@@ -186,9 +188,9 @@ main_ax.set_xlim(-24, -40)
 main_ax.set_ylim(-25, -32)
 main_ax.minorticks_on()
 
-xplot.plot(freq2/SF,np.flipud(np.sum(np.real(specin[:,:,aa]),0)),'k')
+xplot.plot(freq2/SF,np.sum(np.real(specin[:,:,aa]),0),'k')
 
-yplot.plot(np.real(np.sum(specin[:,:,aa],1)),fiso,'k')
+yplot.plot(np.flipud(np.real(np.sum(specin[:,:,aa],1))),fiso,'k')
 yplot.invert_xaxis()
 yplot.invert_yaxis()
 yplot.set_ylim(-25, -32) 
@@ -202,9 +204,9 @@ s1.invert_xaxis()
 s1.set_xlim(-24,-40)
 s3.set_xlabel('F2 Frequency (ppm)')
 
-s1.plot(freq2/SF,np.flipud(np.real(specin[223,:,aa])),'c')
-s2.plot(freq2/SF,np.flipud(np.real(specin[90,:,aa])),'b')
-s3.plot(freq2/SF,np.flipud(np.real(specin[79,:,aa])),'m')
+s1.plot(freq2/SF,np.real(specin[223,:,aa]),'c')
+s2.plot(freq2/SF,np.real(specin[90,:,aa]),'b')
+s3.plot(freq2/SF,np.real(specin[79,:,aa]),'m')
 
 ####################Second fig
 #plt.figure(2)
@@ -219,7 +221,7 @@ main_ax = fig.add_subplot(grid[1:, 1:4])
 yplot = fig.add_subplot(grid[1:, 0], yticklabels=[])
 xplot = fig.add_subplot(grid[0, 1:4], yticklabels=[], sharex=main_ax)
 
-main_ax.contour(freq2/SF,fiso,np.fliplr(np.real(specrecon[:,:,aa])),lvls,cmap='jet')
+main_ax.contour(freq2/SF,fiso,np.flipud(np.real(specrecon[:,:,aa])),lvls,cmap='jet')
 main_ax.set_xlabel('F2 Frequency (ppm)')#, fontfamily = 'Arial')
 main_ax.set_ylabel('F1_iso Frequency (ppm)')#, fontfamily = 'Arial')
 main_ax.invert_yaxis()
@@ -228,9 +230,9 @@ main_ax.set_xlim(-24, -40)
 main_ax.set_ylim(-25, -32)
 main_ax.minorticks_on()
 
-xplot.plot(freq2/SF,np.flipud(np.sum(np.real(specrecon[:,:,aa]),0)),'k')
+xplot.plot(freq2/SF,np.sum(np.real(specrecon[:,:,aa]),0),'k')
 
-yplot.plot(np.real(np.sum(specrecon[:,:,aa],1)),fiso,'k')
+yplot.plot(np.flipud(np.real(np.sum(specrecon[:,:,aa],1))),fiso,'k')
 yplot.invert_xaxis()
 yplot.invert_yaxis()
 yplot.set_ylim(-25, -32) 
@@ -244,9 +246,9 @@ s1.invert_xaxis()
 s1.set_xlim(-24,-40)
 s3.set_xlabel('F2 Frequency (ppm)')
 
-s1.plot(freq2/SF,np.flipud(np.real(specrecon[223,:,aa])),'c')
-s2.plot(freq2/SF,np.flipud(np.real(specrecon[90,:,aa])),'b')
-s3.plot(freq2/SF,np.flipud(np.real(specrecon[79,:,aa])),'m')
+s1.plot(freq2/SF,np.real(specrecon[223,:,aa]),'c')
+s2.plot(freq2/SF,np.real(specrecon[90,:,aa]),'b')
+s3.plot(freq2/SF,np.real(specrecon[79,:,aa]),'m')
 
 ##Table of results
 data=[]

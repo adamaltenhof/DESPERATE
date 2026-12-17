@@ -31,8 +31,9 @@ def read(name, plot='no'):
     """Read a SIMPSON file, preferably the FID. Returns (fid, SW).
 
     The data are returned as stored: no normalisation, no line broadening
-    (apply those separately). This was read3; the old read and read2 lost the
-    real part of every point (they returned imag + i*imag).
+    (apply those separately). This was read3. The old pandas-based read and read2
+    returned imag + i*real with the pandas of 2021 (a frequency-reversed spectrum, used for
+    the 2023 paper with matching settings) and imag + i*imag with pandas 1.4 and later.
     """
     if plot not in ('yes', 'no'):
         raise ValueError(
