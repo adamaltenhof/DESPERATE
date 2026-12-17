@@ -55,14 +55,16 @@ for i in range(zf2):
     spec[:,i] = proc.fft(spec1[:,i])
 
 #Phase
-ph = [278, 184280, 0, 0]
+ph = [342, 184500, 0, 0]  # autophase on row 79 (2026); was [278, 184280, 0, 0] for the mirrored data
 #ph = proc.autophase(spec[410,:],50,phase2='no')
 spec = proc.phase(spec,ph,ax=1)
 
+# SSIM rows: one F1 row through each of the three 87Rb sites (79, 90, 223). Until 2026 they were
+# 433, 422, 290: the same sites' mirror images in the old reader's output (512 - row).
 ##Get SSIM normalization constants
-SSIM1 = simproc.ssim(spec[290,:],spec[290,:])
-SSIM2 = simproc.ssim(spec[422,:],spec[422,:])
-SSIM3 = simproc.ssim(spec[433,:],spec[433,:])
+SSIM1 = simproc.ssim(spec[223,:],spec[223,:])
+SSIM2 = simproc.ssim(spec[90,:],spec[90,:])
+SSIM3 = simproc.ssim(spec[79,:],spec[79,:])
 c1 = SSIM1 -1
 c2 = SSIM2 -1
 c3 = SSIM3 -1
@@ -110,7 +112,7 @@ for j in range(m):
         spec2[:,i] = proc.fft(spec1[:,i])
     
     #Phase
-    ph = [278, 184280, 0, 0]
+    ph = [342, 184500, 0, 0]  # autophase on row 79 (2026); was [278, 184280, 0, 0] for the mirrored data
     #ph = proc.autophase(spec[410,:],50,phase2='no')
     spec2 = proc.phase(spec2,ph,ax=1)
     specin[:,:,j] = spec2 
@@ -137,13 +139,13 @@ for j in range(m):
     #snrp3 = simproc.snrp(spec[433,:],1836,2118)
     
     ##SSIMs for the 2nd order patterns
-    SSIMin1[j] = simproc.ssim(spec[290,:],spec2[290,:]) - c1
-    SSIMin2[j] = simproc.ssim(spec[422,:],spec2[422,:]) - c2
-    SSIMin3[j] = simproc.ssim(spec[433,:],spec2[433,:]) - c3
+    SSIMin1[j] = simproc.ssim(spec[223,:],spec2[223,:]) - c1
+    SSIMin2[j] = simproc.ssim(spec[90,:],spec2[90,:]) - c2
+    SSIMin3[j] = simproc.ssim(spec[79,:],spec2[79,:]) - c3
     
-    SSIMout1[j] = simproc.ssim(spec[290,:],specrecon[290,:,j]) - c1
-    SSIMout2[j] = simproc.ssim(spec[422,:],specrecon[422,:,j]) - c2
-    SSIMout3[j] = simproc.ssim(spec[433,:],specrecon[433,:,j]) - c3
+    SSIMout1[j] = simproc.ssim(spec[223,:],specrecon[223,:,j]) - c1
+    SSIMout2[j] = simproc.ssim(spec[90,:],specrecon[90,:,j]) - c2
+    SSIMout3[j] = simproc.ssim(spec[79,:],specrecon[79,:,j]) - c3
     
     print('%.0f Percent Done' %(100*(j+1)/m))
 
@@ -200,9 +202,9 @@ s1.invert_xaxis()
 s1.set_xlim(-24,-40)
 s3.set_xlabel('F2 Frequency (ppm)')
 
-s1.plot(freq2/SF,np.flipud(np.real(specin[290,:,aa])),'c')
-s2.plot(freq2/SF,np.flipud(np.real(specin[422,:,aa])),'b')
-s3.plot(freq2/SF,np.flipud(np.real(specin[433,:,aa])),'m')
+s1.plot(freq2/SF,np.flipud(np.real(specin[223,:,aa])),'c')
+s2.plot(freq2/SF,np.flipud(np.real(specin[90,:,aa])),'b')
+s3.plot(freq2/SF,np.flipud(np.real(specin[79,:,aa])),'m')
 
 ####################Second fig
 #plt.figure(2)
@@ -242,9 +244,9 @@ s1.invert_xaxis()
 s1.set_xlim(-24,-40)
 s3.set_xlabel('F2 Frequency (ppm)')
 
-s1.plot(freq2/SF,np.flipud(np.real(specrecon[290,:,aa])),'c')
-s2.plot(freq2/SF,np.flipud(np.real(specrecon[422,:,aa])),'b')
-s3.plot(freq2/SF,np.flipud(np.real(specrecon[433,:,aa])),'m')
+s1.plot(freq2/SF,np.flipud(np.real(specrecon[223,:,aa])),'c')
+s2.plot(freq2/SF,np.flipud(np.real(specrecon[90,:,aa])),'b')
+s3.plot(freq2/SF,np.flipud(np.real(specrecon[79,:,aa])),'m')
 
 ##Table of results
 data=[]
