@@ -64,10 +64,10 @@ for j in range(m):
 
     #SNRs
     a = np.unravel_index(spec.argmax(), spec.shape)
-    snrF2in[j] = proc.snr(specin[a[0],:,j],1000)
-    snrF1in[j] = proc.snr(specin[:,a[1],j],150)
-    snrF2out[j] = proc.snr(specrecon[a[0],:,j],1000)
-    snrF1out[j] = proc.snr(specrecon[:,a[1],j],150)
+    snrF2in[j] = proc.snr(specin[a[0],:,j])  # noise from the 10 % edge; ',1000' meant the first 1000 points until 2026
+    snrF1in[j] = proc.snr(specin[:,a[1],j])  # noise from the 10 % edge; ',150' meant the first 150 points until 2026
+    snrF2out[j] = proc.snr(specrecon[a[0],:,j])  # noise from the 10 % edge; ',1000' meant the first 1000 points until 2026
+    snrF1out[j] = proc.snr(specrecon[:,a[1],j])  # noise from the 10 % edge; ',150' meant the first 150 points until 2026
     
     ##SSIMs for the 2nd order patterns
     SSIMin1[j] = simproc.ssim(specin[a1,:,0],specin[a1,:,j])

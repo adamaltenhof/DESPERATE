@@ -101,8 +101,8 @@ spec = np.flip(spec,axis=0)
 
 #SNRs
 a = np.unravel_index(spec.argmax(), spec.shape)
-snrF2 = proc.snr(spec[a[0],:],1000)
-snrF1 = proc.snr(spec[:,a[1]],100)
+snrF2 = proc.snr(spec[a[0],:])  # noise from the 10 % edge; ',1000' meant the first 1000 points until 2026
+snrF1 = proc.snr(spec[:,a[1]])  # noise from the 10 % edge; ',100' meant the first 100 points until 2026
 
 print('SNR over F2 = %5.1f' %snrF2)
 print('SNR over F1 = %5.1f' %snrF1)

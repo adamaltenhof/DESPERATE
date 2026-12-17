@@ -44,8 +44,8 @@ spec, coeffin, coeffs = wave.wavelet_denoise2(2, np.real(spec), 0, wave = 'bior2
 
 #SNRs
 a = np.unravel_index(spec.argmax(), spec.shape)
-snrF2 = proc.snr(spec[a[0],:],1000)
-snrF1 = proc.snr(spec[:,a[1]],150)
+snrF2 = proc.snr(spec[a[0],:])  # noise from the 10 % edge; ',1000' meant the first 1000 points until 2026
+snrF1 = proc.snr(spec[:,a[1]])  # noise from the 10 % edge; ',150' meant the first 150 points until 2026
 
 #snrp1 = simproc.snrp(spec[290,:],2293,2464)
 #snrp2 = simproc.snrp(spec[422,:],2130,2408)

@@ -33,8 +33,8 @@ spec = proc.phase(spec,ph,ax=1)
 
 #SNRs
 a = np.unravel_index(spec.argmax(), spec.shape)
-snrF2 = proc.snr(spec[a[0],:],1000)
-snrF1 = proc.snr(spec[:,a[1]],150)
+snrF2 = proc.snr(spec[a[0],:])  # noise from the 10 % edge; ',1000' meant the first 1000 points until 2026
+snrF1 = proc.snr(spec[:,a[1]])  # noise from the 10 % edge; ',150' meant the first 150 points until 2026
 
 ##Matrix plots
 mpl.rcParams['font.family'] = "arial"
