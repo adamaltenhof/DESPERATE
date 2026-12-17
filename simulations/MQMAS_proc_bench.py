@@ -188,7 +188,7 @@ main_ax.set_xlim(-24, -40)
 main_ax.set_ylim(-25, -32)
 main_ax.minorticks_on()
 
-xplot.plot(freq2/SF,np.sum(np.real(specin[:,:,aa]),0),'k')
+xplot.plot(freq2/SF,np.max(np.real(specin[:,:,aa]),0),'k')  # F2: skyline over all F1 slices, as in the paper
 
 yplot.plot(np.flipud(np.real(np.sum(specin[:,:,aa],1))),fiso,'k')
 yplot.invert_xaxis()
@@ -230,7 +230,7 @@ main_ax.set_xlim(-24, -40)
 main_ax.set_ylim(-25, -32)
 main_ax.minorticks_on()
 
-xplot.plot(freq2/SF,np.sum(np.real(specrecon[:,:,aa]),0),'k')
+xplot.plot(freq2/SF,np.max(np.real(specrecon[:,:,aa]),0),'k')  # F2: skyline over all F1 slices, as in the paper
 
 yplot.plot(np.flipud(np.real(np.sum(specrecon[:,:,aa],1))),fiso,'k')
 yplot.invert_xaxis()
